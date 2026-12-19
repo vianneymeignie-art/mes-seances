@@ -467,7 +467,7 @@ html.eleves #pdfScroll{cursor:none}
         <li>Ressources : un clic à gauche, les touches <kbd>1</kbd> à <kbd>9</kbd>, ou <kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd> (aussi les boutons d'une télécommande de présentation).</li>
         <li><kbd>Espace</kbd> ou <kbd>K</kbd>, ou un clic sur la vidéo : lecture / pause avec fondu. Double-clic ou <kbd>F</kbd> : plein écran.</li>
         <li><kbd>←</kbd> <kbd>→</kbd> : 5 s · <kbd>J</kbd> <kbd>L</kbd> : 10 s · <kbd>R</kbd> : début de l'extrait · <kbd>M</kbd> : couper / remettre le son en fondu · <kbd>↑</kbd> <kbd>↓</kbd> : volume.</li>
-        <li><kbd>G</kbd> : pause avec fondu en gardant l'image figée (Espace : pause avec écran noir). <kbd>B</kbd> : écran noir, le son continue ; pendant une pause noire, B montre l'image figée. <kbd>H</kbd> : bandeau du haut et logo — automatique (cachés quelques secondes au démarrage, quand YouTube affiche son titre), toujours cachés, ou jamais cachés.</li>
+        <li><kbd>G</kbd> : pause immédiate, l'image se fige tout de suite (le son s'éteint en 0,2 s) (Espace : pause avec écran noir). <kbd>B</kbd> : écran noir, le son continue ; pendant une pause noire, B montre l'image figée. <kbd>H</kbd> : bandeau du haut et logo — automatique (cachés quelques secondes au démarrage, quand YouTube affiche son titre), toujours cachés, ou jamais cachés.</li>
         <li>Avant la lecture et à chaque pause, un rideau noir cache la vidéo (titres, suggestions). À la fin de l'extrait, le son baisse, le rideau tombe et la vidéo se met en pause.</li>
         <li><b>Deux écrans</b> (PC en mode « Étendre » : touches Windows + P) : « 🖥 Écran élèves » ouvre une fenêtre à placer sur le vidéoprojecteur. Elle ne montre que la vidéo, la page ou le noir. Vous pilotez tout depuis votre écran.</li>
         <li>Avec l'écran élèves, votre écran devient un tableau de bord : aperçu muet de la vidéo, votre note en grand, compte à rebours de l'extrait, ressource suivante. Un clic sur une ressource de la liste la prépare <b>chez vous seulement</b> ; <kbd>Entrée</kbd>, un double-clic ou « Montrer aux élèves » l'envoie au vidéoprojecteur. Les touches <kbd>1</kbd>…<kbd>9</kbd> envoient directement.</li>
@@ -1299,6 +1299,7 @@ function fadeTo(target, sec, done, extra) {
 }
 // pause en fondu : le son baisse, puis le rideau tombe, puis pause
 function fadeOutPause(sec, freeze) {
+  if (freeze) sec = Math.min(sec, 0.2);   // image figée : tout de suite, avec un fondu très court pour éviter le « clac »
   setPP(false); $('cPP').textContent = '⏸ Fondu…';
   fadeTo(0, sec, () => {
     if (freeze) { frozen = true; bump(); } else shown = false;
