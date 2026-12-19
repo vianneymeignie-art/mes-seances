@@ -175,8 +175,9 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 .cls .ctl2 button.on{background:#ffffff26;border-color:#fff}
 #ytWrap{position:relative}
 .mTop,.mLogo,.curtain,.shield{position:absolute}
-.mTop{left:0;right:0;top:0;height:13%;background:#000;z-index:2}
-.mLogo{right:0;bottom:0;width:16%;height:13%;background:#000;z-index:2}
+.mTop{left:0;right:0;top:0;height:13%;background:#000;z-index:2;opacity:0;transition:opacity .6s}
+.mTop.on,.mLogo.on{opacity:1;transition:opacity .1s}
+.mLogo{right:0;bottom:0;width:16%;height:13%;background:#000;z-index:2;opacity:0;transition:opacity .6s}
 .curtain{inset:0;background:#000;z-index:3;opacity:0;pointer-events:none;transition:opacity .25s}
 .curtain.on{opacity:1}
 .shield{inset:0;z-index:4;cursor:pointer}
@@ -310,7 +311,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
         <button id="cFs">⛶ Plein écran (F)</button>
         <button id="cYt">⚙ Réglages YouTube</button>
       </div>
-      <div class="keys" id="cKeysLine"><span><kbd>Espace</kbd> pause en fondu</span><span><kbd>F</kbd> plein écran</span><span><kbd>←</kbd><kbd>→</kbd> 5 s</span><span><kbd>J</kbd><kbd>L</kbd> 10 s</span><span><kbd>M</kbd> muet</span><span><kbd>↑</kbd><kbd>↓</kbd> volume</span><span><kbd>B</kbd> écran noir</span><span><kbd>H</kbd> bandeau</span><span><kbd>1</kbd>…<kbd>9</kbd> ressource</span><button id="cKeysHide" aria-label="Masquer le rappel des touches">✕</button></div>
+      <div class="keys" id="cKeysLine"><span><kbd>Espace</kbd> pause en fondu</span><span><kbd>F</kbd> plein écran</span><span><kbd>←</kbd><kbd>→</kbd> 5 s</span><span><kbd>J</kbd><kbd>L</kbd> 10 s</span><span><kbd>M</kbd> muet</span><span><kbd>↑</kbd><kbd>↓</kbd> volume</span><span><kbd>B</kbd> écran noir</span><span><kbd>H</kbd> bandeau auto / toujours / jamais</span><span><kbd>1</kbd>…<kbd>9</kbd> ressource</span><button id="cKeysHide" aria-label="Masquer le rappel des touches">✕</button></div>
       <div class="note" id="cNote"></div>
     </div>
   </div>
@@ -325,7 +326,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
         <li>Ressources : un clic à gauche, les touches <kbd>1</kbd> à <kbd>9</kbd>, ou <kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd> (aussi les boutons d'une télécommande de présentation).</li>
         <li><kbd>Espace</kbd> ou <kbd>K</kbd>, ou un clic sur la vidéo : lecture / pause avec fondu. Double-clic ou <kbd>F</kbd> : plein écran.</li>
         <li><kbd>←</kbd> <kbd>→</kbd> : 5 s · <kbd>J</kbd> <kbd>L</kbd> : 10 s · <kbd>R</kbd> : début de l'extrait · <kbd>M</kbd> : couper / remettre le son en fondu · <kbd>↑</kbd> <kbd>↓</kbd> : volume.</li>
-        <li><kbd>B</kbd> : écran noir, le son continue. <kbd>H</kbd> : montrer ou cacher le bandeau du haut et le logo.</li>
+        <li><kbd>B</kbd> : écran noir, le son continue. <kbd>H</kbd> : bandeau du haut et logo — automatique (cachés quelques secondes au démarrage, quand YouTube affiche son titre), toujours cachés, ou jamais cachés.</li>
         <li>Avant la lecture et à chaque pause, un rideau noir cache la vidéo (titres, suggestions). À la fin de l'extrait, le son baisse, le rideau tombe et la vidéo se met en pause.</li>
         <li>« ⚙ Réglages YouTube » donne accès à la barre de YouTube (sous-titres, qualité, vitesse). Refermez-la pour retrouver les raccourcis.</li>
         <li>Une page web reste blanche ou affiche un refus ? Certains sites interdisent d'être affichés dans une autre page : cliquez sur « Ouvrir dans un onglet ↗ ».</li>
@@ -357,6 +358,9 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
       <h4>Fondu du son, par défaut</h4>
       <div class="chips" id="sFade"></div>
       <p class="hint">Durée de la baisse du son avant la pause, et de la montée à la reprise. Réglable aussi dans le mode Classe.</p>
+      <h4>Cache du titre YouTube au démarrage</h4>
+      <div class="chips" id="sCache"></div>
+      <p class="hint">Durée pendant laquelle la bande du haut et le coin du logo restent noirs après chaque lancement ou saut. Allongez si un titre apparaît encore.</p>
       <h4>Lecteur en ligne</h4>
       <input id="sLect" type="url" placeholder="https://…/Mes-seances.html">
       <p class="hint">YouTube refuse de lire ses vidéos dans un fichier ouvert depuis le PC (erreur 153). Si ce même fichier est aussi en ligne à cette adresse, le mode Classe s'y ouvrira, avec le fondu. Vos séances restent dans votre fichier : le lecteur en ligne ne garde rien.</p>
@@ -773,7 +777,9 @@ let yt = null, ytReady = false, ytQueue = null, ytBad = false;
 let fadeT = null, fading = false, fadeDir = 0, autoStopped = false, tick = null;
 let shown = false;       // image visible (la vidéo joue)
 let black = false;       // écran noir demandé (touche B)
-let masks = true;        // bande du haut + coin du logo
+let maskMode = 'auto';   // bande du haut + coin du logo : auto | on | off
+let maskUntil = 0;
+const bump = () => { maskUntil = Date.now() + (+R.cacheSec || 4) * 1000; };
 let muted = false, ytCtl = false;
 const isFile = location.protocol === 'file:';
 
@@ -837,11 +843,12 @@ function isYT() { return C && C.its[C.i] && kindOf(C.its[C.i].url) === 'yt'; }
 /* caches : rideau noir, bande du haut, coin du logo */
 function drawCovers() {
   $('curtain').classList.toggle('on', !shown || black);
-  $('mTop').hidden = $('mLogo').hidden = !masks;
+  const m = maskMode === 'on' || (maskMode === 'auto' && (ytCtl || Date.now() < maskUntil));
+  $('mTop').classList.toggle('on', m); $('mLogo').classList.toggle('on', m);
   $('cBlack').classList.toggle('on', black);
-  $('cMask').classList.toggle('on', masks);
+  $('cMask').classList.toggle('on', maskMode !== 'auto');
   $('cBlack').textContent = black ? '■ Écran noir (B)' : '□ Écran noir (B)';
-  $('cMask').textContent = masks ? '▀ Bandeau caché (H)' : '▀ Bandeau visible (H)';
+  $('cMask').textContent = '▀ Bandeau : ' + { auto: 'auto', on: 'toujours caché', off: 'jamais caché' }[maskMode] + ' (H)';
 }
 let osdT;
 function osd(t) {
@@ -858,7 +865,7 @@ function showItem(k) {
   $('cOut').href = openUrl(it);
   $('cMsg').hidden = true;
   autoStopped = false; muted = false;
-  shown = false; black = !!it.noir; masks = !it.haut;
+  shown = false; black = !!it.noir; maskMode = it.haut ? 'off' : 'auto'; maskUntil = 0;
   setYtCtl(false);
   drawCovers();
   if (t === 'yt') {
@@ -911,7 +918,7 @@ function cueYT(it) {
         onStateChange: e => {
           setPP(e.data === 1);
           // lecture lancée depuis la barre YouTube : on montre l'image ; arrêt : rideau
-          if (e.data === 1 && !shown) { shown = true; drawCovers(); }
+          if (e.data === 1 && !shown) { shown = true; bump(); drawCovers(); }
           if ((e.data === 2 || e.data === 0 || e.data === 5) && shown && !fading) { shown = false; drawCovers(); }
         },
         onError: e => {
@@ -963,7 +970,7 @@ function togglePlay() {
     } catch {}
     autoStopped = false; muted = false;
     try { yt.setVolume(sec ? 0 : R.volume); yt.playVideo(); } catch {}
-    shown = true; drawCovers();
+    shown = true; bump(); drawCovers();
     fadeTo(R.volume, sec);
   }
 }
@@ -971,12 +978,13 @@ function restart() {
   if (!yt || !ytReady || !isYT()) return;
   const it = C.its[C.i], was = playing(), sec = Math.min(1, +R.fondu || 0);
   const go = () => { try { yt.seekTo(it.debut || 0, true); if (was) { yt.playVideo(); fadeTo(muted ? 0 : R.volume, sec); } } catch {} autoStopped = false; };
-  if (was) fadeTo(0, sec, go); else go();
+  bump(); if (was) fadeTo(0, sec, go); else go();
   osd('↺ Début de l\'extrait');
 }
 function seekBy(d) {
   if (!yt || !ytReady || !isYT()) return;
   try { yt.seekTo(Math.max(0, yt.getCurrentTime() + d), true); autoStopped = false; } catch {}
+  bump(); drawCovers();
   osd((d > 0 ? '⏩ +' : '⏪ −') + Math.abs(d) + ' s');
 }
 function toggleMute() {
@@ -992,7 +1000,11 @@ function volBy(d) {
   osd('🔊 ' + R.volume + ' %');
 }
 function toggleBlack() { if (!isYT()) return; black = !black; drawCovers(); osd(black ? 'Écran noir, le son continue' : 'Image visible'); }
-function toggleMasks() { if (!isYT()) return; masks = !masks; drawCovers(); osd(masks ? 'Bandeau caché' : 'Bandeau visible'); }
+function toggleMasks() {
+  if (!isYT()) return;
+  maskMode = { auto: 'on', on: 'off', off: 'auto' }[maskMode]; drawCovers();
+  osd({ auto: 'Bandeau : caché quelques secondes au démarrage', on: 'Bandeau : toujours caché', off: 'Bandeau : jamais caché' }[maskMode]);
+}
 function toggleFS() {
   try {
     if (document.fullscreenElement === $('cView')) { document.exitFullscreen(); }
@@ -1000,7 +1012,7 @@ function toggleFS() {
   } catch {}
 }
 function setYtCtl(on) {
-  ytCtl = on;
+  ytCtl = on; drawCovers();
   $('shield').hidden = on;
   $('cYt').classList.toggle('on', on);
   $('cYt').textContent = on ? '✓ Fermer les réglages YouTube' : '⚙ Réglages YouTube';
@@ -1016,6 +1028,7 @@ function updTime() {
   const txt = fmtT(t) + (d ? ' / ' + fmtT(d) : '');
   $('cTime').textContent = txt; $('fsTime').textContent = txt;
   $('cExt').textContent = extLabel(it);
+  drawCovers();
   const a = it.debut || 0, b = it.fin != null ? it.fin : d;
   if (d) {
     $('cBarEx').style.left = (a / d * 100) + '%';
@@ -1032,7 +1045,7 @@ $('cBar').addEventListener('click', e => {
   if (!yt || !ytReady) return;
   const r = e.currentTarget.getBoundingClientRect();
   let d = 0; try { d = yt.getDuration(); } catch {}
-  if (d) { yt.seekTo(d * (e.clientX - r.left) / r.width, true); autoStopped = false; }
+  if (d) { yt.seekTo(d * (e.clientX - r.left) / r.width, true); autoStopped = false; bump(); drawCovers(); }
 });
 // la vitre : clic = lecture/pause, double-clic = plein écran
 let clickT = null;
@@ -1099,6 +1112,7 @@ $('bClass').addEventListener('click', () => startClass(cur));
 /* ---------- réglages ---------- */
 function renderSet() {
   $('sCols').innerHTML = nivList().map(n => `<label><input type="color" data-n="${esc(n)}" value="${esc(colOf(n))}" aria-label="Couleur ${esc(n)}"><span>${esc(n)}</span></label>`).join('');
+  $('sCache').innerHTML = [3, 4, 5, 6, 8].map(v => `<button class="chip${(+R.cacheSec || 4) === v ? ' on' : ''}" data-c="${v}">${v} s</button>`).join('');
   $('sFade').innerHTML = [0, 1, 2, 3, 5].map(v => `<button class="chip${+R.fondu === v ? ' on' : ''}" data-f="${v}">${v ? v + ' s' : 'aucun'}</button>`).join('');
 }
 $('bSet').addEventListener('click', () => { renderSet(); $('sLect').value = R.lecteur || ''; show('dSet'); });
@@ -1112,6 +1126,7 @@ $('sAddNiv').addEventListener('click', () => {
   if (!R.couleurs[n]) R.couleurs[n] = '#' + Math.floor(Math.random() * 0x999999 + 0x333333).toString(16).padStart(6, '0');
   $('sNewNiv').value = ''; saveR(); renderSet(); renderList();
 });
+$('sCache').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; R.cacheSec = +b.dataset.c; saveR(); renderSet(); });
 $('sFade').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; R.fondu = +b.dataset.f; saveR(); renderSet(); });
 
 /* ---------- fenêtres, toast ---------- */
@@ -1128,7 +1143,7 @@ function toast(m, undo) {
 
 /* ---------- enregistrer / importer ---------- */
 function fileHTML() {
-  const json = JSON.stringify({ v: 2, seances: live(), reglages: { couleurs: R.couleurs, fondu: R.fondu, lecteur: R.lecteur } }).replace(/</g, '\\u003c');
+  const json = JSON.stringify({ v: 2, seances: live(), reglages: { couleurs: R.couleurs, fondu: R.fondu, cacheSec: R.cacheSec, lecteur: R.lecteur } }).replace(/</g, '\\u003c');
   return TPL.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
 }
 let blobUrl = null;
@@ -1186,7 +1201,7 @@ $('bPub').addEventListener('click', () => {
   const si = siteInfo();
   if (!si) { toast('Réglez d\'abord l\'adresse du lecteur en ligne (Réglages).'); return; }
   if (pubUrl) URL.revokeObjectURL(pubUrl);
-  const json = JSON.stringify({ v: 2, publie: Date.now(), seances: S, reglages: { couleurs: R.couleurs, fondu: R.fondu } });
+  const json = JSON.stringify({ v: 2, publie: Date.now(), seances: S, reglages: { couleurs: R.couleurs, fondu: R.fondu, cacheSec: R.cacheSec } });
   pubUrl = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   $('pOk').href = pubUrl; $('pUp').href = si.up; $('pSite').textContent = si.site;
   const n = Object.keys(live()).length;
