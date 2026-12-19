@@ -70,7 +70,7 @@ label.l{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
 .actions .big1{font-size:18px;padding:0 22px;min-height:52px;background:var(--lv);border-color:var(--lv);color:#fff;font-weight:700}
 .actions .sp{flex:1}
 .items{display:grid;gap:10px}
-.it{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;background:var(--soft)}
+.it{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;background:var(--soft)}
 .num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;flex:none}
 [data-t=yt] > .num,[data-t=yt] .num{background:var(--yt)}[data-t=web] .num{background:var(--web)}[data-t=doc] .num{background:var(--doc)}
 .it .body{display:grid;gap:8px}
@@ -84,7 +84,8 @@ label.l{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
 html.compact .it .f3 > div.opts{display:none}
 .it .tools{display:flex;flex-direction:column;gap:4px}
 .it .tools button{min-height:34px;min-width:40px;padding:0 8px}
-@media(max-width:600px){.it{grid-template-columns:36px minmax(0,1fr)}.num{width:36px;height:36px;font-size:16px}.it .tools{grid-column:1/-1;flex-direction:row}.it .f2{grid-template-columns:minmax(0,1fr)}}
+.it .num{margin:0 auto}
+@media(max-width:600px){.it{grid-template-columns:64px minmax(0,1fr)}.num{width:36px;height:36px;font-size:16px}.it .tools{grid-column:1/-1;flex-direction:row}.it .f2{grid-template-columns:minmax(0,1fr)}}
 .kind{font-size:13px;color:var(--mute)}
 .kind a{color:var(--acc2)}
 .bad{border-color:var(--acc)!important}
@@ -97,6 +98,7 @@ html.compact .it .f3 > div.opts{display:none}
 html.compact main{padding:12px;gap:12px}
 html.compact .ed{padding:12px;gap:10px}
 html.compact .it{padding:6px 8px;gap:6px;grid-template-columns:32px minmax(0,1fr) auto}
+html.compact .it .th{display:none}
 html.compact .num{width:30px;height:30px;font-size:14px}
 html.compact .it .kind,html.compact label.l{display:none}
 html.compact .it .body{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;display:grid;gap:6px}
@@ -189,10 +191,31 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 #cView:fullscreen .fsbar{display:flex}
 #cView:fullscreen.mv .fsbar{opacity:1}
 #cView:fullscreen:not(.mv) .shield{cursor:none}
-.rinfo{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;background:#1d1a17;color:#f2efe9;padding:20px;z-index:7}
-.rinfo b{font-size:15px;opacity:.7;font-weight:500}
-.rinfo span:first-of-type{font-size:clamp(24px,3.4vw,40px);font-weight:800;line-height:1.1}
-.rinfo span:last-child{font-size:20px}
+.rinfo{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;background:#1d1a17;color:#f2efe9;padding:18px;z-index:7;overflow:auto}
+.rmode{font-size:15px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--lv);color:#fff;justify-self:start}
+.rmode.prep{background:#e0a400;color:#1a1816}
+.rnow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start;min-height:0}
+@media(max-width:900px){.rnow{grid-template-columns:minmax(0,1fr)}}
+.rprev{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.rprev img,#pvBox,#pvBox iframe,#pvFrame{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+#pvBox{pointer-events:none}
+#pvFrame{background:#fff}
+.rbadge{position:absolute;left:10px;top:10px;background:#000c;color:#fff;font-size:14px;font-weight:700;padding:4px 10px;border-radius:6px}
+.rtxt{display:grid;gap:10px;align-content:start}
+.rtxt h2{margin:0;font-size:clamp(26px,3vw,40px);line-height:1.1}
+.ryt{font-size:15px;opacity:.75}
+.rext{font-size:20px}
+.rext b{color:#ffd166;font-size:26px;margin-left:8px}
+.rnote{font-size:clamp(22px,2.4vw,32px);font-weight:700;background:#ffffff14;border-left:5px solid #ffd166;padding:10px 14px;border-radius:6px}
+.rnote:empty{display:none}
+#rState{font-size:16px;opacity:.85}
+.rshow{justify-self:start;font-size:18px;min-height:52px}
+.rnext{display:flex;gap:12px;align-items:center;font-size:17px;border-top:1px solid #ffffff22;padding-top:12px}
+.rnext img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#000}
+.rnext:empty{display:none}
+.cls .rl .th{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;flex:none;background:#000}
+.cls .rl button.prep{border-color:#e0a400;box-shadow:inset 4px 0 0 #e0a400}
+.it .th{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#000;margin-top:6px}
 .fsask{position:absolute;inset:0;z-index:9;background:#000;color:#fff;border:0;border-radius:0;font-size:28px;font-weight:700;display:grid;place-content:center;gap:8px}
 .fsask small{font-size:16px;font-weight:400;opacity:.7}
 html.eleves header,html.eleves main,html.eleves .cls .ch,html.eleves .cls .rl,html.eleves .cls .ctl,html.eleves .cls .keys,html.eleves .cls .note,html.eleves .cls .msg{display:none!important}
@@ -307,7 +330,21 @@ html.eleves .shield{cursor:none}
           <div class="fsbar"><button id="fsPP">▶</button><span id="fsTime"></span><button id="fsOut">Quitter le plein écran</button></div>
           <div class="osd" id="osd" hidden></div>
         </div>
-        <div class="rinfo" id="rinfo" hidden><b>Sur l'écran élèves</b><span id="rName"></span><span id="rState"></span></div>
+        <div class="rinfo" id="rinfo" hidden>
+          <div class="rmode" id="rMode"></div>
+          <div class="rnow">
+            <div class="rprev"><img id="rThumb" alt=""><div id="pvBox"><div id="pvHost"></div></div><iframe id="pvFrame" hidden referrerpolicy="strict-origin-when-cross-origin"></iframe><span class="rbadge" id="rBadge"></span></div>
+            <div class="rtxt">
+              <h2 id="rName"></h2>
+              <div class="ryt" id="rYt"></div>
+              <div class="rext"><span id="rExt"></span> <b id="rCount"></b></div>
+              <div class="rnote" id="rNote"></div>
+              <div><span id="rState"></span></div>
+              <button class="go rshow" id="rShow" hidden>Montrer aux élèves (Entrée)</button>
+            </div>
+          </div>
+          <div class="rnext" id="rNext"></div>
+        </div>
         <button class="fsask" id="fsAsk" hidden>Cliquez ici pour passer en plein écran<small>Ce clic est nécessaire : sans lui, Firefox empêche le son de démarrer.</small></button>
         <iframe id="cFrame" hidden referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen"></iframe>
         <div class="msg" id="cMsg" hidden></div>
@@ -344,6 +381,7 @@ html.eleves .shield{cursor:none}
         <li><kbd>G</kbd> : pause avec fondu en gardant l'image figée (Espace : pause avec écran noir). <kbd>B</kbd> : écran noir, le son continue ; pendant une pause noire, B montre l'image figée. <kbd>H</kbd> : bandeau du haut et logo — automatique (cachés quelques secondes au démarrage, quand YouTube affiche son titre), toujours cachés, ou jamais cachés.</li>
         <li>Avant la lecture et à chaque pause, un rideau noir cache la vidéo (titres, suggestions). À la fin de l'extrait, le son baisse, le rideau tombe et la vidéo se met en pause.</li>
         <li><b>Deux écrans</b> (PC en mode « Étendre » : touches Windows + P) : « 🖥 Écran élèves » ouvre une fenêtre à placer sur le vidéoprojecteur. Elle ne montre que la vidéo, la page ou le noir. Vous pilotez tout depuis votre écran.</li>
+        <li>Avec l'écran élèves, votre écran devient un tableau de bord : aperçu muet de la vidéo, votre note en grand, compte à rebours de l'extrait, ressource suivante. Un clic sur une ressource de la liste la prépare <b>chez vous seulement</b> ; <kbd>Entrée</kbd>, un double-clic ou « Montrer aux élèves » l'envoie au vidéoprojecteur. Les touches <kbd>1</kbd>…<kbd>9</kbd> envoient directement.</li>
         <li>« ⚙ Réglages YouTube » donne accès à la barre de YouTube (sous-titres, qualité, vitesse). Refermez-la pour retrouver les raccourcis.</li>
         <li>Une page web reste blanche ou affiche un refus ? Certains sites interdisent d'être affichés dans une autre page : cliquez sur « Ouvrir dans un onglet ↗ ».</li>
       </ul>
@@ -520,6 +558,19 @@ function guessTitle(u) {
     return last && last.length < 60 ? last.charAt(0).toUpperCase() + last.slice(1) : x.host.replace(/^www\./, '');
   } catch { return 'Lien'; }
 }
+const thumb = u => { const id = ytId(u); return id ? 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg' : ''; };
+const ytInfoCache = {};
+async function ytInfo(it) {
+  const id = ytId(it.url); if (!id) return null;
+  if (it.ytTitre) return { t: it.ytTitre, a: it.ytChaine };
+  if (ytInfoCache[id]) return ytInfoCache[id];
+  try {
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id));
+    if (!r.ok) return null;
+    const j = await r.json();
+    return ytInfoCache[id] = { t: String(j.title || ''), a: String(j.author_name || '') };
+  } catch { return null; }
+}
 function newItem(raw) {
   const url = fixUrl(raw);
   let debut = null;
@@ -646,9 +697,9 @@ function updBtns() {
 function itemHTML(it, i, n) {
   const k = kindOf(it.url), yt = k === 'yt', u = openUrl(it);
   return `<div class="it" data-t="${k}" data-id="${esc(it.id)}">
-    <div class="num">${i + 1}</div>
+    <div><div class="num">${i + 1}</div>${yt ? `<img class="th" src="${esc(thumb(it.url))}" alt="" onerror="this.style.visibility='hidden'" loading="lazy">` : ''}</div>
     <div class="body">
-      <div class="kind">${KIND[k]} · <a href="${esc(okUrl(u) ? u : '#')}" target="_blank" rel="noopener">tester ↗</a></div>
+      <div class="kind">${KIND[k]}${yt && it.ytTitre ? ' · YouTube : ' + esc(it.ytTitre) + (it.ytChaine ? ' (' + esc(it.ytChaine) + ')' : '') : ''} · <a href="${esc(okUrl(u) ? u : '#')}" target="_blank" rel="noopener">tester ↗</a></div>
       <div class="f2">
         <input data-f="titre" value="${esc(it.titre)}" aria-label="Titre" placeholder="Titre">
         <input data-f="url" value="${esc(it.url)}" aria-label="Lien" placeholder="https://…"${okUrl(it.url) ? '' : ' class="bad"'}>
@@ -721,7 +772,18 @@ $('items').addEventListener('click', e => {
 function addLinks(list) {
   const urls = list.map(fixUrl).filter(okUrl);
   if (!urls.length) { toast('Ce lien ne ressemble pas à une adresse web.'); return 0; }
-  urls.forEach(u => S[cur].items.push(newItem(u)));
+  const sid = cur;
+  urls.forEach(u => {
+    const it = newItem(u); S[cur].items.push(it);
+    if (ytId(u)) ytInfo(it).then(inf => {
+      if (!inf || !S[sid]) return;
+      it.ytTitre = inf.t; it.ytChaine = inf.a;
+      if (it.titre === 'Vidéo YouTube' && inf.t) it.titre = inf.t;
+      S[sid].maj = Date.now(); persist();
+      if (cur === sid && !$('items').contains(document.activeElement)) renderEd();
+      renderList();
+    });
+  });
   touch(); renderEd(); renderList();
   return urls.length;
 }
@@ -792,6 +854,7 @@ $('bOpen').addEventListener('click', () => openAll(S[cur]));
 
 /* ---------- mode Classe ---------- */
 let C = null;            // { s, its, i }
+let prep = -1;           // ressource préparée (vue seulement par le professeur)
 let yt = null, ytReady = false, ytQueue = null, ytBad = false;
 let fadeT = null, fading = false, fadeDir = 0, autoStopped = false, tick = null;
 let shown = false;       // image visible (la vidéo joue)
@@ -841,7 +904,7 @@ function startClass(id, given) {
   if (!given) { s.vu = Date.now(); saveLocal(); }
   if (!given && isFile && R.lecteur && its.some(it => ytId(it.url))) {
     const pack = { titre: s.titre, niveau: s.niveau, classe: s.classe, couleur: colOf(s.niveau), fondu: R.fondu,
-      items: its.map(({ url, titre, debut, fin, note, noir, haut }) => ({ url, titre, debut, fin, note, noir, haut })) };
+      items: its.map(({ url, titre, debut, fin, note, noir, haut, ytTitre, ytChaine }) => ({ url, titre, debut, fin, note, noir, haut, ytTitre, ytChaine })) };
     const a = document.createElement('a');
     a.href = R.lecteur + '#play=' + b64e(pack); a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
@@ -864,7 +927,7 @@ function startClass(id, given) {
 function drawCList() {
   $('cList').innerHTML = C.its.map((it, k) => {
     const t = kindOf(it.url);
-    return `<button data-k="${k}" data-t="${t}" class="${k === C.i ? 'on' : ''}"><span class="num">${k + 1}</span><span>${esc(it.titre || 'Lien')}<small>${esc(extLabel(it) || KIND[t])}${it.noir ? ' · sans image' : ''}</small></span></button>`;
+    return `<button data-k="${k}" data-t="${t}" class="${k === C.i ? 'on' : ''}${k === prep ? ' prep' : ''}"><span class="num">${k + 1}</span>${t === 'yt' ? `<img class="th" src="${esc(thumb(it.url))}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(it.titre || 'Lien')}<small>${esc(extLabel(it) || KIND[t])}${it.noir ? ' · sans image' : ''}</small></span></button>`;
   }).join('');
 }
 function goItem(k) {
@@ -906,8 +969,10 @@ function showItem(k) {
   setYtCtl(false);
   drawCovers();
   $('rinfo').hidden = !link;
-  $('rName').textContent = (k + 1) + '. ' + (it.titre || 'Lien');
+  $('cNote').hidden = link;
+  prep = -1; [...$('cList').children].forEach(b => b.classList.remove('prep'));
   drawCovers.last = '';
+  if (link) drawDash();
   if (link && t !== 'yt') { send({ c: 'frame', url: frameUrl(it.url) }); $('rState').textContent = KIND[t] + ' affichée'; }
   if (t === 'yt') {
     $('cFrame').hidden = true; $('cFrame').removeAttribute('src');
@@ -1091,7 +1156,17 @@ function updTime() {
   $('cTime').textContent = txt; $('fsTime').textContent = txt;
   $('cExt').textContent = extLabel(it);
   drawCovers();
-  if (link) $('rState').textContent = (playing() ? '▶ Lecture ' : '⏸ Pause ') + fmtT(t) + ' · ' + (!shown || black ? 'écran noir' : 'image visible');
+  if (link) {
+    const vis = !shown || black ? 'écran noir' : frozen ? 'image figée' : 'image visible';
+    $('rState').textContent = (playing() ? '▶ Lecture ' : '⏸ Pause ') + fmtT(t) + (d ? ' / ' + fmtT(d) : '');
+    if (prep < 0) {
+      $('rMode').textContent = 'Sur l\'écran élèves : ' + vis;
+      $('rBadge').textContent = playing() ? '▶ ' + fmtT(t) : '⏸ ' + fmtT(t);
+      const end = it.fin != null ? it.fin : d;
+      $('rCount').textContent = end && playing() ? 'encore ' + fmtT(Math.max(0, end - t)) : '';
+    }
+    pvSync();
+  }
   const a = it.debut || 0, b = it.fin != null ? it.fin : d;
   if (d) {
     $('cBarEx').style.left = (a / d * 100) + '%';
@@ -1129,7 +1204,13 @@ $('cFs').addEventListener('click', toggleFS);
 $('cFade').addEventListener('change', e => { R.fondu = +e.target.value; saveR(); e.target.blur(); });
 $('cVol').addEventListener('input', e => { R.volume = +e.target.value; saveR(); if (yt && ytReady && !fading && !muted) try { yt.setVolume(R.volume); } catch {} });
 $('cVol').addEventListener('change', e => e.target.blur());
-$('cList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) goItem(+b.dataset.k); });
+$('cList').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  const k = +b.dataset.k;
+  if (link) setPrep(k === C.i ? -1 : k); else goItem(k);
+});
+$('cList').addEventListener('dblclick', e => { const b = e.target.closest('[data-k]'); if (b && link) goItem(+b.dataset.k); });
+$('rShow').addEventListener('click', () => { if (prep >= 0) goItem(prep); });
 $('cTabs').addEventListener('click', () => openAll(C.s));
 $('cKeys').addEventListener('click', () => show('dHelp'));
 $('cKeysHide').addEventListener('click', () => { R.legende = false; saveR(); $('cKeysLine').hidden = true; });
@@ -1168,11 +1249,73 @@ function doKey(key) {
     ' ': () => togglePlay(), k: () => togglePlay(), g: () => togglePlay(true), f: toggleFS, m: toggleMute, b: toggleBlack, h: toggleMasks, r: restart,
     ArrowLeft: () => seekBy(-5), ArrowRight: () => seekBy(5), j: () => seekBy(-10), l: () => seekBy(10),
     ArrowUp: () => volBy(10), ArrowDown: () => volBy(-10),
-    PageDown: () => goItem(C.i + 1), PageUp: () => goItem(C.i - 1)
+    PageDown: () => goItem(C.i + 1), PageUp: () => goItem(C.i - 1),
+    Enter: () => { if (prep >= 0) goItem(prep); }
   };
   if (/^[1-9]$/.test(k)) { goItem(+k - 1); return true; }
   if (map[k]) { map[k](); return true; }
   return false;
+}
+
+/* ---------- tableau de bord (écran professeur) ---------- */
+let pv = null, pvReady = false, pvWant = null, pvFollow = true;
+function pvCue(it, follow) {
+  pvFollow = follow;
+  const id = ytId(it.url);
+  $('pvBox').hidden = !id; $('pvFrame').hidden = !!id;
+  if (!id) { $('pvFrame').src = frameUrl(it.url); return; }
+  $('pvFrame').removeAttribute('src');
+  pvWant = { videoId: id, startSeconds: it.debut || 0 };
+  if (pv && pvReady) { pv.cueVideoById(pvWant); pv.mute(); return; }
+  if (pv) return;
+  loadYT().then(() => {
+    if (pv) return;
+    const vars = { start: it.debut || 0, controls: 0, mute: 1, rel: 0, iv_load_policy: 3, disablekb: 1, playsinline: 1 };
+    if (!isFile) vars.origin = location.origin;
+    pv = new YT.Player('pvHost', { videoId: id, playerVars: vars, events: {
+      onReady: () => { pvReady = true; pv.mute(); if (pvWant && pvWant.videoId !== id) pv.cueVideoById(pvWant); }
+    } });
+  }).catch(() => {});
+}
+function pvSync() {
+  if (!pv || !pvReady || !pvFollow || !isYT()) return;
+  try {
+    const pt = pv.getCurrentTime() || 0, ps = pv.getPlayerState();
+    if (stu.st === 1) {
+      if (ps !== 1 && ps !== 3) pv.playVideo();
+      if (Math.abs(pt - stu.t) > 1.2) pv.seekTo(stu.t, true);
+    } else {
+      if (ps === 1) pv.pauseVideo();
+      if (Math.abs(pt - stu.t) > 0.6) pv.seekTo(stu.t, true);
+    }
+  } catch {}
+}
+function drawDash() {
+  if (!C || !link) return;
+  const k = prep >= 0 ? prep : C.i, it = C.its[k]; if (!it) return;
+  const t = kindOf(it.url);
+  $('rMode').classList.toggle('prep', prep >= 0);
+  if (prep >= 0) $('rMode').textContent = 'Aperçu sur votre écran seulement · les élèves voient toujours ' + (C.i + 1) + '. ' + (C.its[C.i].titre || '');
+  else if (t !== 'yt') $('rMode').textContent = 'Sur l\'écran élèves : ' + KIND[t].toLowerCase();
+  $('rName').textContent = (k + 1) + '. ' + (it.titre || 'Lien');
+  $('rYt').textContent = '';
+  if (t === 'yt') ytInfo(it).then(inf => { if (inf && (prep >= 0 ? prep : C.i) === k) $('rYt').textContent = 'YouTube : ' + inf.t + (inf.a ? ' · ' + inf.a : ''); });
+  else $('rYt').textContent = it.url;
+  $('rExt').textContent = extLabel(it); $('rCount').textContent = '';
+  $('rNote').textContent = it.note || '';
+  $('rThumb').src = thumb(it.url) || ''; $('rThumb').hidden = t !== 'yt';
+  $('rBadge').textContent = prep >= 0 ? 'Aperçu' : '';
+  $('rShow').hidden = prep < 0;
+  $('rState').hidden = prep >= 0 || t !== 'yt';
+  pvCue(it, prep < 0);
+  const nx = C.its[C.i + 1];
+  $('rNext').innerHTML = nx && prep < 0 ? (ytId(nx.url) ? `<img src="${esc(thumb(nx.url))}" alt="">` : '') + `<span>Ensuite : <b>${esc((C.i + 2) + '. ' + (nx.titre || 'Lien'))}</b>${nx.note ? ' — ' + esc(nx.note) : ''}</span>` : '';
+}
+function setPrep(k) {
+  prep = k;
+  [...$('cList').children].forEach((b, j) => b.classList.toggle('prep', j === k));
+  drawDash();
+  if (k >= 0) osd('Aperçu : Entrée ou double-clic pour montrer aux élèves');
 }
 
 /* ---------- deux écrans ---------- */
