@@ -326,7 +326,7 @@ html.eleves .shield{cursor:none}
         <button id="cFs">⛶ Plein écran (F)</button>
         <button id="cYt">⚙ Réglages YouTube</button>
       </div>
-      <div class="keys" id="cKeysLine"><span><kbd>Espace</kbd> pause en fondu</span><span><kbd>F</kbd> plein écran</span><span><kbd>←</kbd><kbd>→</kbd> 5 s</span><span><kbd>J</kbd><kbd>L</kbd> 10 s</span><span><kbd>M</kbd> muet</span><span><kbd>↑</kbd><kbd>↓</kbd> volume</span><span><kbd>B</kbd> écran noir</span><span><kbd>H</kbd> bandeau auto / toujours / jamais</span><span><kbd>1</kbd>…<kbd>9</kbd> ressource</span><button id="cKeysHide" aria-label="Masquer le rappel des touches">✕</button></div>
+      <div class="keys" id="cKeysLine"><span><kbd>Espace</kbd> pause en fondu</span><span><kbd>F</kbd> plein écran</span><span><kbd>←</kbd><kbd>→</kbd> 5 s</span><span><kbd>J</kbd><kbd>L</kbd> 10 s</span><span><kbd>M</kbd> muet</span><span><kbd>↑</kbd><kbd>↓</kbd> volume</span><span><kbd>G</kbd> pause image figée</span><span><kbd>B</kbd> écran noir</span><span><kbd>H</kbd> bandeau auto / toujours / jamais</span><span><kbd>1</kbd>…<kbd>9</kbd> ressource</span><button id="cKeysHide" aria-label="Masquer le rappel des touches">✕</button></div>
       <div class="note" id="cNote"></div>
     </div>
   </div>
@@ -341,7 +341,7 @@ html.eleves .shield{cursor:none}
         <li>Ressources : un clic à gauche, les touches <kbd>1</kbd> à <kbd>9</kbd>, ou <kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd> (aussi les boutons d'une télécommande de présentation).</li>
         <li><kbd>Espace</kbd> ou <kbd>K</kbd>, ou un clic sur la vidéo : lecture / pause avec fondu. Double-clic ou <kbd>F</kbd> : plein écran.</li>
         <li><kbd>←</kbd> <kbd>→</kbd> : 5 s · <kbd>J</kbd> <kbd>L</kbd> : 10 s · <kbd>R</kbd> : début de l'extrait · <kbd>M</kbd> : couper / remettre le son en fondu · <kbd>↑</kbd> <kbd>↓</kbd> : volume.</li>
-        <li><kbd>B</kbd> : écran noir, le son continue. <kbd>H</kbd> : bandeau du haut et logo — automatique (cachés quelques secondes au démarrage, quand YouTube affiche son titre), toujours cachés, ou jamais cachés.</li>
+        <li><kbd>G</kbd> : pause avec fondu en gardant l'image figée (Espace : pause avec écran noir). <kbd>B</kbd> : écran noir, le son continue ; pendant une pause noire, B montre l'image figée. <kbd>H</kbd> : bandeau du haut et logo — automatique (cachés quelques secondes au démarrage, quand YouTube affiche son titre), toujours cachés, ou jamais cachés.</li>
         <li>Avant la lecture et à chaque pause, un rideau noir cache la vidéo (titres, suggestions). À la fin de l'extrait, le son baisse, le rideau tombe et la vidéo se met en pause.</li>
         <li><b>Deux écrans</b> (PC en mode « Étendre » : touches Windows + P) : « 🖥 Écran élèves » ouvre une fenêtre à placer sur le vidéoprojecteur. Elle ne montre que la vidéo, la page ou le noir. Vous pilotez tout depuis votre écran.</li>
         <li>« ⚙ Réglages YouTube » donne accès à la barre de YouTube (sous-titres, qualité, vitesse). Refermez-la pour retrouver les raccourcis.</li>
@@ -374,6 +374,9 @@ html.eleves .shield{cursor:none}
       <h4>Fondu du son, par défaut</h4>
       <div class="chips" id="sFade"></div>
       <p class="hint">Durée de la baisse du son avant la pause, et de la montée à la reprise. Réglable aussi dans le mode Classe.</p>
+      <h4>À la pause, par défaut</h4>
+      <div class="chips" id="sPause"></div>
+      <p class="hint">Espace fait la pause par défaut, G fait l'autre.</p>
       <h4>Cache du titre YouTube au démarrage</h4>
       <div class="chips" id="sCache"></div>
       <p class="hint">Durée pendant laquelle la bande du haut et le coin du logo restent noirs après chaque lancement ou saut. Allongez si un titre apparaît encore.</p>
@@ -793,6 +796,7 @@ let yt = null, ytReady = false, ytQueue = null, ytBad = false;
 let fadeT = null, fading = false, fadeDir = 0, autoStopped = false, tick = null;
 let shown = false;       // image visible (la vidéo joue)
 let black = false;       // écran noir demandé (touche B)
+let frozen = false;      // pause avec image figée (touche G)
 let maskMode = 'auto';   // bande du haut + coin du logo : auto | on | off
 let maskUntil = 0;
 const bump = () => { maskUntil = Date.now() + (+R.cacheSec || 4) * 1000; };
@@ -898,7 +902,7 @@ function showItem(k) {
   $('cOut').href = openUrl(it);
   $('cMsg').hidden = true;
   autoStopped = false; muted = false;
-  shown = false; black = !!it.noir; maskMode = it.haut ? 'off' : 'auto'; maskUntil = 0;
+  shown = false; frozen = false; black = !!it.noir; maskMode = it.haut ? 'off' : 'auto'; maskUntil = 0;
   setYtCtl(false);
   drawCovers();
   $('rinfo').hidden = !link;
@@ -967,7 +971,7 @@ function onState(e) {
   setPP(e.data === 1);
   // lecture lancée depuis la barre YouTube : on montre l'image ; arrêt : rideau
   if (e.data === 1 && !shown) { shown = true; bump(); drawCovers(); }
-  if ((e.data === 2 || e.data === 0 || e.data === 5) && shown && !fading) { shown = false; drawCovers(); }
+  if ((e.data === 2 || e.data === 0 || e.data === 5) && shown && !fading && !frozen) { shown = false; drawCovers(); }
 }
 function setPP(on) {
   const t = on ? '⏸ Pause' : '▶ Lecture';
@@ -994,20 +998,25 @@ function fadeTo(target, sec, done) {
   }, 40);
 }
 // pause en fondu : le son baisse, puis le rideau tombe, puis pause
-function fadeOutPause(sec) {
+function fadeOutPause(sec, freeze) {
   setPP(false); $('cPP').textContent = '⏸ Fondu…';
-  fadeTo(0, sec, () => { shown = false; drawCovers(); try { yt.pauseVideo(); } catch {} });
+  fadeTo(0, sec, () => {
+    if (freeze) { frozen = true; bump(); } else shown = false;
+    try { yt.pauseVideo(); } catch {}
+    drawCovers();
+  });
 }
-function togglePlay() {
+function togglePlay(alt) {
   if (!yt || !ytReady || $('cPP').disabled || !isYT()) return;
   const it = C.its[C.i], sec = +R.fondu || 0;
-  if (playing() && !(fading && fadeDir < 0)) fadeOutPause(sec);
+  const freeze = (R.pauseDef === 'fige') !== !!alt;
+  if (playing() && !(fading && fadeDir < 0)) { fadeOutPause(sec, freeze); osd(freeze ? '⏸ Pause, image figée' : '⏸ Pause, écran noir'); }
   else {
     try {
       const t = yt.getCurrentTime();
       if (autoStopped || (it.fin != null && t >= it.fin - 0.5)) yt.seekTo(it.debut || 0, true);
     } catch {}
-    autoStopped = false; muted = false;
+    autoStopped = false; muted = false; frozen = false;
     try { yt.setVolume(sec ? 0 : R.volume); yt.playVideo(); } catch {}
     shown = true; bump(); drawCovers();
     fadeTo(R.volume, sec);
@@ -1038,7 +1047,12 @@ function volBy(d) {
   if (yt && ytReady && !fading && !muted) try { yt.setVolume(R.volume); } catch {}
   osd('🔊 ' + R.volume + ' %');
 }
-function toggleBlack() { if (!isYT()) return; black = !black; drawCovers(); osd(black ? 'Écran noir, le son continue' : 'Image visible'); }
+function toggleBlack() {
+  if (!isYT()) return;
+  if (!playing() && !fading && !shown) { shown = true; frozen = true; black = false; bump(); drawCovers(); osd('Image figée visible'); return; }
+  if (frozen && !black) { black = true; drawCovers(); osd('Écran noir'); return; }
+  black = !black; drawCovers(); osd(black ? 'Écran noir, le son continue' : 'Image visible');
+}
 function toggleMasks() {
   if (!isYT()) return;
   maskMode = { auto: 'on', on: 'off', off: 'auto' }[maskMode]; drawCovers();
@@ -1090,14 +1104,14 @@ $('cBar').addEventListener('click', e => {
 });
 // la vitre : clic = lecture/pause, double-clic = plein écran
 let clickT = null;
-$('shield').addEventListener('click', () => { clearTimeout(clickT); clickT = setTimeout(togglePlay, 230); });
+$('shield').addEventListener('click', () => { clearTimeout(clickT); clickT = setTimeout(() => togglePlay(), 230); });
 $('shield').addEventListener('dblclick', () => { clearTimeout(clickT); toggleFS(); });
 $('cView').addEventListener('mousemove', () => {
   $('cView').classList.add('mv'); clearTimeout(toggleFS.t);
   toggleFS.t = setTimeout(() => $('cView').classList.remove('mv'), 2500);
 });
-$('cPP').addEventListener('click', togglePlay);
-$('fsPP').addEventListener('click', togglePlay);
+$('cPP').addEventListener('click', () => togglePlay());
+$('fsPP').addEventListener('click', () => togglePlay());
 $('fsOut').addEventListener('click', toggleFS);
 $('cRe').addEventListener('click', restart);
 $('cBlack').addEventListener('click', toggleBlack);
@@ -1143,7 +1157,7 @@ function doKey(key) {
   if (!C) return false;
   const k = key.length === 1 ? key.toLowerCase() : key;
   const map = {
-    ' ': togglePlay, k: togglePlay, f: toggleFS, m: toggleMute, b: toggleBlack, h: toggleMasks, r: restart,
+    ' ': () => togglePlay(), k: () => togglePlay(), g: () => togglePlay(true), f: toggleFS, m: toggleMute, b: toggleBlack, h: toggleMasks, r: restart,
     ArrowLeft: () => seekBy(-5), ArrowRight: () => seekBy(5), j: () => seekBy(-10), l: () => seekBy(10),
     ArrowUp: () => volBy(10), ArrowDown: () => volBy(-10),
     PageDown: () => goItem(C.i + 1), PageUp: () => goItem(C.i - 1)
@@ -1176,7 +1190,7 @@ if (ROLE === 'prof' && bc) bc.onmessage = ({ data: m }) => {
     if (Date.now() > stuHold) {
       if (m.st !== stu.st) { stu.st = m.st; onState({ data: m.st }); }
       // l'écran élèves ne joue pas (lecture refusée, fin…) : on remet le rideau
-      else if (!fading && shown && m.st !== 1 && m.st !== 3) { shown = false; setPP(false); drawCovers(); }
+      else if (!fading && shown && !frozen && m.st !== 1 && m.st !== 3) { shown = false; setPP(false); drawCovers(); }
     }
   }
   else if (m.c === 'state' && link && Date.now() > stuHold) { stu.st = m.st; onState({ data: m.st }); }
@@ -1249,6 +1263,7 @@ $('bClass').addEventListener('click', () => startClass(cur));
 /* ---------- réglages ---------- */
 function renderSet() {
   $('sCols').innerHTML = nivList().map(n => `<label><input type="color" data-n="${esc(n)}" value="${esc(colOf(n))}" aria-label="Couleur ${esc(n)}"><span>${esc(n)}</span></label>`).join('');
+  $('sPause').innerHTML = [['noir', 'Écran noir'], ['fige', 'Image figée']].map(([v, t]) => `<button class="chip${(R.pauseDef || 'noir') === v ? ' on' : ''}" data-p="${v}">${t}</button>`).join('');
   $('sCache').innerHTML = [3, 4, 5, 6, 8].map(v => `<button class="chip${(+R.cacheSec || 4) === v ? ' on' : ''}" data-c="${v}">${v} s</button>`).join('');
   $('sFade').innerHTML = [0, 1, 2, 3, 5].map(v => `<button class="chip${+R.fondu === v ? ' on' : ''}" data-f="${v}">${v ? v + ' s' : 'aucun'}</button>`).join('');
 }
@@ -1263,6 +1278,7 @@ $('sAddNiv').addEventListener('click', () => {
   if (!R.couleurs[n]) R.couleurs[n] = '#' + Math.floor(Math.random() * 0x999999 + 0x333333).toString(16).padStart(6, '0');
   $('sNewNiv').value = ''; saveR(); renderSet(); renderList();
 });
+$('sPause').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; R.pauseDef = b.dataset.p; saveR(); renderSet(); });
 $('sCache').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; R.cacheSec = +b.dataset.c; saveR(); renderSet(); });
 $('sFade').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; R.fondu = +b.dataset.f; saveR(); renderSet(); });
 
