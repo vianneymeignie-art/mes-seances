@@ -1919,14 +1919,17 @@ function rectDrag(hit, geo, o) {
     if (e.button > 1) return;
     const g = geo(); if (!g) return;
     e.preventDefault();
-    const b = hit.getBoundingClientRect(), fx = x => (x - b.left - g.ox) / g.sw, fy = y => (y - b.top - g.oy) / g.sh;
+    // k : passe des pixels de l'écran aux pixels de la page (le zoom A− / A+ et celui de Firefox ne les rendent pas égaux)
+    const b = hit.getBoundingClientRect(), k = hit.offsetWidth / b.width || 1, kh = hit.offsetHeight / b.height || 1;
+    const lx_ = x => (x - b.left) * k, ly_ = y => (y - b.top) * kh;
+    const fx = x => (lx_(x) - g.ox) / g.sw, fy = y => (ly_(y) - g.oy) / g.sh;
     const x0 = e.clientX, y0 = e.clientY, pan = o.isPan ? o.isPan(e, fx(x0), fy(y0)) : false;
     let box = null, lx = x0, ly = y0;
     try { hit.setPointerCapture(e.pointerId); } catch {}
     const mv = ev => {
-      if (pan) { o.onPan((ev.clientX - lx) / g.sw, (ev.clientY - ly) / g.sh); lx = ev.clientX; ly = ev.clientY; return; }
+      if (pan) { o.onPan((ev.clientX - lx) * k / g.sw, (ev.clientY - ly) * kh / g.sh); lx = ev.clientX; ly = ev.clientY; return; }
       if (!box) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return; box = document.createElement('div'); box.className = 'rsel'; hit.appendChild(box); }
-      box.style.cssText = `left:${Math.min(x0, ev.clientX) - b.left}px;top:${Math.min(y0, ev.clientY) - b.top}px;width:${Math.abs(ev.clientX - x0)}px;height:${Math.abs(ev.clientY - y0)}px`;
+      box.style.cssText = `left:${lx_(Math.min(x0, ev.clientX))}px;top:${ly_(Math.min(y0, ev.clientY))}px;width:${Math.abs(ev.clientX - x0) * k}px;height:${Math.abs(ev.clientY - y0) * kh}px`;
     };
     const up = ev => {
       hit.removeEventListener('pointermove', mv); hit.removeEventListener('pointerup', up); hit.removeEventListener('pointercancel', up);
@@ -1944,8 +1947,8 @@ function rectDrag(hit, geo, o) {
 const wheelZoom = (hit, geo) => hit.addEventListener('wheel', e => {
   const g = geo(); if (!g || !P || !P.doc) return;
   e.preventDefault();
-  const b = hit.getBoundingClientRect();
-  zoomAt((e.clientX - b.left - g.ox) / g.sw, (e.clientY - b.top - g.oy) / g.sh, e.deltaY < 0 ? 0.8 : 1.25);
+  const b = hit.getBoundingClientRect(), k = hit.offsetWidth / b.width || 1, kh = hit.offsetHeight / b.height || 1;
+  zoomAt(((e.clientX - b.left) * k - g.ox) / g.sw, ((e.clientY - b.top) * kh - g.oy) / g.sh, e.deltaY < 0 ? 0.8 : 1.25);
 }, { passive: false });
 // écran unique : on trace sur la page ; Maj + glisser déplace la page
 rectDrag($('pdfScroll'), () => P && P.doc && !link ? pdfMain.geo : null, {
