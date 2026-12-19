@@ -183,7 +183,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 .curtain{inset:0;background:#000;z-index:3;opacity:0;pointer-events:none;transition:opacity .25s}
 .curtain.on{opacity:1}
 .shield{inset:0;z-index:4;cursor:pointer}
-.osd{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#000b;color:#fff;font-size:20px;font-weight:700;padding:10px 18px;border-radius:10px;z-index:6;pointer-events:none}
+.osd{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#000b;color:#fff;font-size:20px;font-weight:700;padding:10px 18px;border-radius:10px;z-index:9;pointer-events:none}
 .fsbar{display:none;position:absolute;left:0;right:0;bottom:0;z-index:5;gap:12px;align-items:center;padding:12px 16px;background:linear-gradient(transparent,#000c);color:#fff;opacity:0;transition:opacity .3s}
 .fsbar button{background:#0006;color:#fff;border-color:#fff6}
 .fsbar span{flex:1;font-size:16px}
@@ -228,6 +228,34 @@ html.eleves .shield{cursor:none}
 .cls .keys kbd{background:#2a2622;color:#fff;border-color:#ffffff40;margin-right:3px}
 .cls .keys button{min-height:28px;padding:0 8px;font-size:13px}
 .cls a.out{color:#fff;font-size:15px}
+/* extraits d'une même vidéo */
+.xrows{display:grid;gap:6px}
+.xrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;border-radius:8px;background:#0000000a}
+.xrow .xl{font-weight:800;width:1.6em;text-align:center}
+.xrow input{min-height:36px}
+.xrow input[data-f=nom],.xrow input[data-f=nomExt]{flex:1 1 140px;width:auto}
+.xrow input[data-f=debut],.xrow input[data-f=fin],.xrow input[data-f=note]{width:auto}
+.xrow input[data-f=debut],.xrow input[data-f=fin]{flex:0 0 72px}
+.xrow input[data-f=note]{flex:2 1 180px}
+.xrow label{display:flex;gap:4px;align-items:center;font-size:13px;white-space:nowrap}
+.xrow label input{width:16px;height:16px;min-height:0;padding:0}
+.xrow button{min-height:32px;min-width:34px;padding:0 6px}
+.xbtns{display:flex;gap:8px;flex-wrap:wrap}
+.xbtns button{min-height:34px;font-size:14px}
+.cls .rl button.sub{margin-left:22px;min-height:44px;padding:4px 8px}
+.cls .rl button.sub .num{width:auto;min-width:34px;padding:0 6px;border-radius:999px;font-size:14px;height:28px}
+.rtl{position:relative;height:38px;background:#ffffff14;border-radius:8px;margin-top:4px}
+.rtl[hidden]{display:none}
+.rtl button{position:absolute;top:4px;bottom:4px;min-height:0;padding:0;border-radius:5px;background:#ffd16655;border:1px solid #ffd16699;color:#fff;font-weight:800;font-size:14px;overflow:hidden}
+.rtl button.on{background:#ffd166;color:#1a1816}
+.rtl i{position:absolute;top:0;bottom:0;width:3px;background:#fff;pointer-events:none}
+.lplayer{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;max-height:46vh}
+.lplayer iframe,#lHost{width:100%;height:100%}
+.lrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 8px;border-radius:8px;border:2px solid transparent}
+.lrow.on{border-color:var(--acc);background:#00000008}
+.lrow label{display:flex;gap:6px;align-items:center;cursor:pointer;flex:1 1 160px}
+.lrow b.t{font-variant-numeric:tabular-nums;min-width:3.5em;text-align:center}
+.lrow button{min-height:30px;padding:0 6px;font-size:13px}
 /* PDF */
 [data-t=pdf] .num{background:#c8371e}
 .pdfic{width:44px;aspect-ratio:3/4;margin:8px auto 0;border-radius:4px;background:#fff;color:#c8371e;border:2px solid #c8371e;font-weight:800;display:grid;place-items:center;font-size:12px}
@@ -380,7 +408,6 @@ html.eleves #pdfScroll{cursor:none}
           <div class="curtain on" id="curtain"></div>
           <div class="shield" id="shield" title="Clic : lecture / pause · Double-clic : plein écran"></div>
           <div class="fsbar"><button id="fsPP">▶</button><span id="fsTime"></span><button id="fsOut">Quitter le plein écran</button></div>
-          <div class="osd" id="osd" hidden></div>
         </div>
         <div id="pdfWrap" hidden><div id="pdfScroll"><canvas id="pdfCv"></canvas></div><div class="pdfBlack" id="pdfBlack"></div></div>
         <div class="pdfMiss" id="pdfMiss" hidden><p id="pdfMissT"></p><button class="go" id="pdfFind">Où est ce fichier ?</button><small>Choisissez-le une fois : Firefox le garde sur ce PC, jamais en ligne.</small></div>
@@ -392,6 +419,7 @@ html.eleves #pdfScroll{cursor:none}
               <h2 id="rName"></h2>
               <div class="ryt" id="rYt"></div>
               <div class="rext"><span id="rExt"></span> <b id="rCount"></b></div>
+              <div class="rtl" id="rTl" hidden title="Les extraits de cette vidéo : un clic envoie l'extrait aux élèves"></div>
               <div class="rnote" id="rNote"></div>
               <div><span id="rState"></span></div>
               <button class="go rshow" id="rShow" hidden>Montrer aux élèves (Entrée)</button>
@@ -399,6 +427,7 @@ html.eleves #pdfScroll{cursor:none}
           </div>
           <div class="rnext" id="rNext"></div>
         </div>
+        <div class="osd" id="osd" hidden></div>
         <button class="fsask" id="fsAsk" hidden>Cliquez ici pour passer en plein écran<small>Ce clic est nécessaire : sans lui, Firefox empêche le son de démarrer.</small></button>
         <iframe id="cFrame" hidden referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen"></iframe>
         <div class="msg" id="cMsg" hidden></div>
@@ -423,7 +452,7 @@ html.eleves #pdfScroll{cursor:none}
         <button id="pFitW">↔ Pleine largeur (W)</button><button id="pBlack">□ Écran noir (B)</button><button id="pFs">⛶ Plein écran (F)</button>
         <span class="kh">Tracez un rectangle sur la page pour zoomer · molette : zoom · <kbd>Maj</kbd> + glisser, <kbd>↑</kbd><kbd>↓</kbd>, <kbd>Maj</kbd>+<kbd>←</kbd><kbd>→</kbd> : se déplacer · double-clic ou <kbd>0</kbd> : page entière</span>
       </div>
-      <div class="keys" id="cKeysLine"><span><kbd>Espace</kbd> pause en fondu</span><span><kbd>F</kbd> plein écran</span><span><kbd>←</kbd><kbd>→</kbd> 5 s</span><span><kbd>J</kbd><kbd>L</kbd> 10 s</span><span><kbd>M</kbd> muet</span><span><kbd>↑</kbd><kbd>↓</kbd> volume</span><span><kbd>G</kbd> pause image figée</span><span><kbd>B</kbd> écran noir</span><span><kbd>H</kbd> bandeau auto / toujours / jamais</span><span><kbd>1</kbd>…<kbd>9</kbd> ressource</span><button id="cKeysHide" aria-label="Masquer le rappel des touches">✕</button></div>
+      <div class="keys" id="cKeysLine"><span><kbd>Espace</kbd> pause en fondu</span><span><kbd>F</kbd> plein écran</span><span><kbd>←</kbd><kbd>→</kbd> 5 s</span><span><kbd>J</kbd><kbd>L</kbd> 10 s</span><span><kbd>M</kbd> muet</span><span><kbd>↑</kbd><kbd>↓</kbd> volume</span><span><kbd>G</kbd> pause image figée</span><span><kbd>B</kbd> écran noir</span><span><kbd>H</kbd> bandeau auto / toujours / jamais</span><span><kbd>1</kbd>…<kbd>9</kbd> ressource</span><span><kbd>Page suiv.</kbd> extrait suivant</span><span><kbd>C</kbd> comparer</span><span><kbd>Q</kbd><kbd>Q</kbd> quitter</span><button id="cKeysHide" aria-label="Masquer le rappel des touches">✕</button></div>
       <div class="note" id="cNote"></div>
     </div>
   </div>
@@ -444,6 +473,8 @@ html.eleves #pdfScroll{cursor:none}
         <li>Avec l'écran élèves, votre écran devient un tableau de bord : aperçu muet de la vidéo, votre note en grand, compte à rebours de l'extrait, ressource suivante. Un clic sur une ressource de la liste la prépare <b>chez vous seulement</b> ; <kbd>Entrée</kbd>, un double-clic ou « Montrer aux élèves » l'envoie au vidéoprojecteur. Les touches <kbd>1</kbd>…<kbd>9</kbd> envoient directement.</li>
         <li><b>PDF</b> : <kbd>←</kbd> <kbd>→</kbd> ou <kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd> changent de page (après la dernière page : ressource suivante). Pour zoomer sur un endroit précis : tracez un rectangle à la souris sur la page (avec l'écran élèves : sur l'aperçu de votre écran, où un cadre jaune montre ce que voient les élèves ; faites-le glisser pour vous déplacer). Molette : zoom autour de la souris · <kbd>+</kbd> <kbd>−</kbd> : zoom · <kbd>↑</kbd> <kbd>↓</kbd> et <kbd>Maj</kbd> + <kbd>←</kbd> <kbd>→</kbd> : se déplacer · <kbd>W</kbd> : pleine largeur · double-clic ou <kbd>0</kbd> : page entière · <kbd>B</kbd> : écran noir.</li>
         <li><b>Zones préparées</b> : dans la séance, « ✎ Zones à montrer » sous le PDF. Tracez les passages dans l'ordre ; en classe, <kbd>→</kbd> passe de zone en zone, puis à la page suivante.</li>
+        <li><b>Plusieurs extraits d'une vidéo</b> : dans la séance, « + Extrait de cette vidéo » sous la vidéo, et « 🎧 Régler en écoutant » pour poser début et fin en cliquant. En classe, les extraits sont sous leur vidéo (2a, 2b…) : <kbd>Page suiv.</kbd> (ou la télécommande) passe à l'extrait suivant sans recharger la vidéo. « Enchaîner » : la vidéo continue directement sur l'extrait suivant. <kbd>C</kbd> : comparer, aller-retour entre les deux derniers extraits joués. Avec l'écran élèves, une frise montre les extraits : un clic en envoie un.</li>
+        <li><kbd>Q</kbd> deux fois : quitter le mode Classe.</li>
         <li>« ⚙ Réglages YouTube » donne accès à la barre de YouTube (sous-titres, qualité, vitesse). Refermez-la pour retrouver les raccourcis.</li>
         <li>Une page web reste blanche ou affiche un refus ? Certains sites interdisent d'être affichés dans une autre page : cliquez sur « Ouvrir dans un onglet ↗ ».</li>
       </ul>
@@ -478,6 +509,19 @@ html.eleves #pdfScroll{cursor:none}
       <div class="zstage" id="zStage"><canvas id="zCv"></canvas><div id="zHit"></div></div>
     </div>
     <div class="bar"><button class="ghost" id="zClear">Effacer les zones de cette page</button><button class="go" data-close>Terminé</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dListen" hidden>
+  <div class="box zbox" role="dialog" aria-modal="true" aria-labelledby="lT">
+    <div class="in">
+      <h3 id="lT">Régler les extraits en écoutant</h3>
+      <div class="lplayer"><div id="lHost"></div></div>
+      <p class="hint" id="lMsg">Choisissez un extrait, lancez la vidéo, puis cliquez au bon moment sur « Début ici » ou « Fin ici ».</p>
+      <div class="actions"><button class="go" id="lDeb">⇤ Début ici</button><button class="go" id="lFin">Fin ici ⇥</button><button id="lPlay">▶ Écouter l'extrait choisi</button><button id="lNew">+ Nouvel extrait à partir d'ici</button><span>Position : <b id="lNow">0:00</b></span></div>
+      <div id="lList" style="display:grid;gap:4px"></div>
+    </div>
+    <div class="bar"><button class="go" data-close>Terminé</button></div>
   </div>
 </div>
 
@@ -815,6 +859,7 @@ function itemHTML(it, i, n) {
         ${yt ? `<div class="opts"><label><input type="checkbox" data-f="noir"${it.noir ? ' checked' : ''}> Écoute sans image</label><label><input type="checkbox" data-f="haut"${it.haut ? ' checked' : ''}> Montrer le haut de l'image</label></div>` : ''}
         <div class="nt"><label class="l">Note pour vous</label><input data-f="note" value="${esc(it.note)}" aria-label="Note" placeholder="${yt ? 'Ex. écouter le refrain, puis question 2' : 'Ex. projeter la page 3'}"></div>
       </div>
+      ${yt ? xHTML(it) : ''}
     </div>
     <div class="tools">
       <button data-a="up" title="Monter" aria-label="Monter"${i ? '' : ' disabled'}>↑</button>
@@ -824,6 +869,17 @@ function itemHTML(it, i, n) {
   </div>`;
 }
 function touch() { S[cur].maj = Date.now(); persist(); }
+// extraits supplémentaires d'une vidéo : l'extrait a garde les champs de la ressource (debut, fin, note)
+function xHTML(it) {
+  const xs = it.ext || [], n = xs.length;
+  const row = (x, j, a) => `<div class="xrow"${a ? '' : ` data-x="${j}"`}><span class="xl">${String.fromCharCode(97 + (a ? 0 : j + 1))}</span>
+    <input data-f="${a ? 'nomExt' : 'nom'}" value="${esc(a ? it.nomExt : x.nom)}" placeholder="Nom (ex. refrain)" aria-label="Nom de l'extrait">
+    ${a ? '' : `<input data-f="debut" value="${esc(fmtT(x.debut))}" placeholder="début" aria-label="Début"><input data-f="fin" value="${esc(fmtT(x.fin))}" placeholder="fin" aria-label="Fin"><input data-f="note" value="${esc(x.note)}" placeholder="Note pour vous" aria-label="Note">`}
+    ${(a ? 0 : j + 1) < n ? `<label><input type="checkbox" data-f="ench"${(a ? it.ench : x.ench) ? ' checked' : ''}> Enchaîner sur ${String.fromCharCode(98 + (a ? 0 : j + 1))}</label>` : ''}
+    ${a ? '<span class="hint">début, fin et note : ci-dessus</span>' : `<button data-a="delx" title="Retirer cet extrait" aria-label="Retirer cet extrait">✕</button>`}</div>`;
+  return `<div class="xrows">${n ? row(it, 0, true) + xs.map((x, j) => row(x, j, false)).join('') : ''}
+    <div class="xbtns"><button data-a="addx">+ Extrait de cette vidéo</button><button data-a="ecoute">🎧 Régler en écoutant</button></div></div>`;
+}
 
 for (const [el, f] of [['eTitre', 'titre'], ['eNiv', 'niveau'], ['eChap', 'chapitre'], ['eClasse', 'classe']])
   $(el).addEventListener('input', e => {
@@ -836,6 +892,14 @@ $('eNiv').addEventListener('change', e => { const v = normNiv(e.target.value); i
 $('items').addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f) return;
   const row = e.target.closest('.it'), it = S[cur].items.find(x => x.id === row.dataset.id);
+  const xr = e.target.closest('[data-x]');
+  if (xr) {
+    const x = it.ext[+xr.dataset.x];
+    if (f === 'debut' || f === 'fin') { const t = parseT(e.target.value); e.target.classList.toggle('bad', Number.isNaN(t)); if (Number.isNaN(t)) return; x[f] = t; }
+    else if (e.target.type === 'checkbox') x[f] = e.target.checked;
+    else x[f] = e.target.value;
+    touch(); return;
+  }
   if (f === 'page') {
     const v = parseInt(e.target.value, 10);
     e.target.classList.toggle('bad', !(v >= 1));
@@ -862,7 +926,8 @@ $('items').addEventListener('change', e => {
     if (kindOf(it.url) !== row.dataset.t) { renderEd(); touch(); return; }
     e.target.value = it.url;
   }
-  if ((f === 'debut' || f === 'fin') && !Number.isNaN(parseT(e.target.value))) e.target.value = fmtT(it[f]);
+  const xo = e.target.closest('[data-x]') ? it.ext[+e.target.closest('[data-x]').dataset.x] : it;
+  if ((f === 'debut' || f === 'fin') && !Number.isNaN(parseT(e.target.value))) e.target.value = fmtT(xo[f]);
 });
 $('items').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
@@ -871,6 +936,15 @@ $('items').addEventListener('click', e => {
   if (a === 'voir') { pdfUrl(arr[i].pdf.key).then(u => u ? window.open(u, '_blank') : toast('Ce PDF n\'est pas sur ce PC.')); return; }
   if (a === 'find') { findPdf(arr[i].pdf.key, () => refreshPdfSt()); return; }
   if (a === 'zones') { openZones(arr[i]); return; }
+  if (a === 'addx') {
+    const it = arr[i], xs = it.ext ||= [], last = xs.length ? xs[xs.length - 1] : it;
+    xs.push({ nom: '', debut: last.fin != null ? last.fin : null, fin: null, note: '' });
+    touch(); renderEd();
+    const r = $('items').querySelector(`[data-id="${CSS.escape(it.id)}"] [data-x="${xs.length - 1}"] [data-f=nom]`); r && r.focus();
+    return;
+  }
+  if (a === 'delx') { const it = arr[i]; it.ext.splice(+b.closest('[data-x]').dataset.x, 1); if (!it.ext.length) delete it.ext; touch(); renderEd(); return; }
+  if (a === 'ecoute') { openListen(arr[i]); return; }
   if (a === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
   if (a === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
   if (a === 'del') {
@@ -993,7 +1067,7 @@ const proxy = {
   pauseVideo: () => { stu.st = 2; hold(); send({ c: 'pause' }); onState({ data: 2 }); },
   stopVideo: () => { stu.st = 0; send({ c: 'stop' }); },
   seekTo: t => { stu.t = t; hold(); send({ c: 'seek', t }); },
-  cueVideoById: o => { stu.t = o.startSeconds || 0; stu.st = 5; hold(); const it = C && C.its[C.i]; send({ c: 'cue', o, fin: it && it.fin != null ? it.fin : null, fade: +R.fondu || 0 }); }
+  cueVideoById: o => { stu.t = o.startSeconds || 0; stu.st = 5; hold(); const it = C && C.its[C.i]; send({ c: 'cue', o, fin: it && it.fin != null ? it.fin : null, ench: chainOK(C ? C.i : -1), fade: +R.fondu || 0 }); }
 };
 
 function loadYT() {
@@ -1019,14 +1093,21 @@ function startClass(id, given) {
   if (!given) { s.vu = Date.now(); saveLocal(); }
   if (!given && isFile && R.lecteur && its.some(it => ytId(it.url))) {
     const pack = { titre: s.titre, niveau: s.niveau, classe: s.classe, couleur: colOf(s.niveau), fondu: R.fondu,
-      items: its.map(({ url, pdf, page, zones, titre, debut, fin, note, noir, haut, ytTitre, ytChaine }) => ({ url, pdf, page, zones, titre, debut, fin, note, noir, haut, ytTitre, ytChaine })) };
+      items: its.map(({ url, pdf, page, zones, ext, nomExt, ench, titre, debut, fin, note, noir, haut, ytTitre, ytChaine }) => ({ url, pdf, page, zones, ext, nomExt, ench, titre, debut, fin, note, noir, haut, ytTitre, ytChaine })) };
     const a = document.createElement('a');
     a.href = R.lecteur + '#play=' + b64e(pack); a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
     toast('Le mode Classe s\'ouvre dans le lecteur en ligne.');
     return;
   }
-  C = { s, its, i: -1 };
+  // chaque extrait devient une ligne (2a, 2b…) ; _g = numéro de la ressource
+  const flat = [];
+  its.forEach((it, g) => {
+    const xs = ytId(it.url) && it.ext && it.ext.length ? [{ nom: it.nomExt || '', debut: it.debut, fin: it.fin, note: it.note, ench: it.ench }, ...it.ext] : null;
+    if (!xs) { flat.push({ ...it, _g: g }); return; }
+    xs.forEach((x, j) => flat.push({ ...it, debut: x.debut ?? null, fin: x.fin ?? null, note: x.note || '', ench: !!x.ench, _g: g, _sub: String.fromCharCode(97 + j), _nom: x.nom || '' }));
+  });
+  C = { s, its: flat, i: -1, hist: [], grp: its.map((_, g) => flat.findIndex(x => x._g === g)) };
   $('cls').style.setProperty('--lv', s.couleur || colOf(s.niveau));
   $('cTitle').innerHTML = esc(s.titre || 'Séance') + (s.niveau || s.classe ? ` <small>· ${esc([normNiv(s.niveau), s.classe].filter(Boolean).join(' · '))}</small>` : '');
   $('cFade').value = String(R.fondu);
@@ -1042,13 +1123,18 @@ function startClass(id, given) {
 function drawCList() {
   $('cList').innerHTML = C.its.map((it, k) => {
     const t = kindIt(it);
-    return `<button data-k="${k}" data-t="${t}" class="${k === C.i ? 'on' : ''}${k === prep ? ' prep' : ''}"><span class="num">${k + 1}</span>${t === 'yt' ? `<img class="th" src="${esc(thumb(it.url))}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(it.titre || 'Lien')}<small>${esc(extLabel(it) || KIND[t])}${it.noir ? ' · sans image' : ''}</small></span></button>`;
+    if (it._sub && it._sub !== 'a') return `<button data-k="${k}" data-t="${t}" class="sub${k === C.i ? ' on' : ''}${k === prep ? ' prep' : ''}"><span class="num">${lab(k)}</span><span>${esc(it._nom || 'Extrait ' + it._sub)}<small>${esc(extLabel(it))}${it.ench ? ' · enchaîne' : ''}</small></span></button>`;
+    return `<button data-k="${k}" data-t="${t}" class="${k === C.i ? 'on' : ''}${k === prep ? ' prep' : ''}"><span class="num">${lab(k)}</span>${t === 'yt' ? `<img class="th" src="${esc(thumb(it.url))}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(it.titre || 'Lien')}<small>${it._sub ? esc((it._nom ? it._nom + ' · ' : '') + extLabel(it)) + (it.ench ? ' · enchaîne' : '') : esc(extLabel(it) || KIND[t])}${it.noir ? ' · sans image' : ''}</small></span></button>`;
   }).join('');
 }
-function goItem(k) {
+const lab = k => C && C.its[k] ? (C.its[k]._g + 1) + (C.its[k]._sub || '') : '';
+const sameVid = (a, b) => !!(a && b && kindIt(a) === 'yt' && kindIt(b) === 'yt' && ytId(a.url) === ytId(b.url));
+const chainOK = k => !!(C && C.its[k] && C.its[k].ench && C.its[k].fin != null && C.its[k + 1] && C.its[k + 1]._g === C.its[k]._g);
+// o.chain : on enchaîne sans pause ; o.play : on lance la lecture après le changement
+function goItem(k, o = {}) {
   if (!C || k < 0 || k >= C.its.length || k === C.i) return;
-  const go = () => showItem(k);
-  if (yt && ytReady && playing()) fadeTo(0, Math.min(1, +R.fondu || 0), () => { try { yt.pauseVideo(); } catch {} go(); });
+  const go = () => { showItem(k, o); if (o.play) setTimeout(() => togglePlay(), 80); };
+  if (!o.chain && yt && ytReady && playing()) fadeTo(0, Math.min(o.play ? 0.6 : 1, +R.fondu || 0), () => { try { yt.pauseVideo(); } catch {} go(); });
   else go();
 }
 function playing() { try { return yt.getPlayerState() === 1; } catch { return false; } }
@@ -1067,14 +1153,26 @@ function drawCovers() {
   $('cMask').textContent = '▀ Bandeau : ' + { auto: 'auto', on: 'toujours caché', off: 'jamais caché' }[maskMode] + ' (H)';
 }
 let osdT;
-function osd(t) {
+function osd(t, ms) {
   const o = $('osd'); o.textContent = t; o.hidden = false;
-  clearTimeout(osdT); osdT = setTimeout(() => o.hidden = true, 900);
+  clearTimeout(osdT); osdT = setTimeout(() => o.hidden = true, ms || 900);
 }
 
-function showItem(k) {
+function showItem(k, o = {}) {
+  const prev = C.its[C.i];
   C.i = k;
   const it = C.its[k], t = kindIt(it);
+  if (t === 'yt' && C.hist[C.hist.length - 1] !== k) { C.hist.push(k); if (C.hist.length > 6) C.hist.shift(); }
+  const fast = sameVid(prev, it) && yt && ytReady && !ytBad;
+  if (o.chain && fast) {   // enchaînement : la vidéo continue, on saute au début de l'extrait suivant
+    [...$('cList').children].forEach((b, j) => b.classList.toggle('on', j === k));
+    $('cList').children[k]?.scrollIntoView({ block: 'nearest' });
+    $('cNote').textContent = it.note || ''; autoStopped = false;
+    try { yt.seekTo(it.debut || 0, true); } catch {}
+    if (link) { send({ c: 'fin', fin: it.fin ?? null, ench: chainOK(k) }); drawDash(); }
+    osd('▶ ' + lab(k) + (it._nom ? ' · ' + it._nom : ''));
+    updTime(); return;
+  }
   [...$('cList').children].forEach((b, j) => b.classList.toggle('on', j === k));
   $('cList').children[k]?.scrollIntoView({ block: 'nearest' });
   $('cNote').textContent = it.note || '';
@@ -1103,7 +1201,11 @@ function showItem(k) {
     $('cFrame').hidden = true; $('cFrame').removeAttribute('src');
     $('ytWrap').hidden = link;
     $('cCtl').classList.remove('web');
-    cueYT(it);
+    if (fast) {   // même vidéo : pas de rechargement, on se place au début de l'extrait
+      setPP(false); $('cPP').disabled = false;
+      try { yt.seekTo(it.debut || 0, true); } catch {}
+      if (link) send({ c: 'fin', fin: it.fin ?? null, ench: chainOK(k) });
+    } else cueYT(it);
   } else {
     try { yt && ytReady && yt.pauseVideo(); } catch {}
     $('ytWrap').hidden = true;
@@ -1300,8 +1402,10 @@ function updTime() {
     $('cBarEx').style.width = (Math.max(0, b - a) / d * 100) + '%';
     $('cBarCur').style.left = `calc(${Math.min(100, t / d * 100)}% - 2px)`;
   }
-  // fin de l'extrait : fondu, rideau, pause
-  if (!link && it.fin != null && playing() && !fading && !autoStopped && t >= it.fin - (+R.fondu || 0)) {
+  if (link && prep < 0) drawTl(it, t, d);
+  // fin de l'extrait : enchaînement, ou fondu, rideau, pause
+  if (!link && chainOK(C.i) && playing() && !fading && t >= it.fin - 0.15) { goItem(C.i + 1, { chain: true }); return; }
+  if (!link && !chainOK(C.i) && it.fin != null && playing() && !fading && !autoStopped && t >= it.fin - (+R.fondu || 0)) {
     autoStopped = true;
     fadeOutPause(Math.max(0.3, Math.min(+R.fondu || 0, it.fin - t + 0.2)));
   }
@@ -1391,7 +1495,9 @@ function doKey(key) {
     if (pm[k]) { pm[k](); return true; }
   }
   if (k.startsWith('S-')) return doKey(k.slice(2));
-  if (/^[1-9]$/.test(k)) { goItem(+k - 1); return true; }
+  if (/^[1-9]$/.test(k)) { const g = C.grp[+k - 1]; if (g != null && g >= 0) goItem(g); return true; }
+  if (k === 'c') { const o2 = [...C.hist].reverse().find(x => x !== C.i); if (o2 != null && kindIt(C.its[o2]) === 'yt') { osd('⇄ Comparer : ' + lab(o2)); goItem(o2, { play: true }); } else osd('Jouez d\'abord deux extraits pour comparer'); return true; }
+  if (k === 'q') { if (Date.now() - (doKey.q || 0) < 2000) { doKey.q = 0; quitClass(); } else { doKey.q = Date.now(); osd('Appuyez encore sur Q pour quitter', 2000); } return true; }
   if (map[k]) { map[k](); return true; }
   return false;
 }
@@ -1410,7 +1516,8 @@ function pvCue(it, follow) {
   if (!id) { $('pvFrame').src = frameUrl(it.url); return; }
   $('pvFrame').removeAttribute('src');
   pvWant = { videoId: id, startSeconds: it.debut || 0 };
-  if (pv && pvReady) { pv.cueVideoById(pvWant); pv.mute(); return; }
+  if (pv && pvReady) { if (pvCue.vid === id) { try { pv.seekTo(pvWant.startSeconds, true); } catch {} } else pv.cueVideoById(pvWant); pvCue.vid = id; pv.mute(); return; }
+  pvCue.vid = id;
   if (pv) return;
   loadYT().then(() => {
     if (pv) return;
@@ -1448,10 +1555,11 @@ function drawDash() {
   const k = prep >= 0 ? prep : C.i, it = C.its[k]; if (!it) return;
   const t = kindIt(it);
   $('rMode').classList.toggle('prep', prep >= 0);
-  if (prep >= 0) $('rMode').textContent = 'Aperçu sur votre écran seulement · les élèves voient toujours ' + (C.i + 1) + '. ' + (C.its[C.i].titre || '');
+  if (prep >= 0) $('rMode').textContent = 'Aperçu sur votre écran seulement · les élèves voient toujours ' + lab(C.i) + '. ' + (C.its[C.i].titre || '');
   else if (t === 'pdf') $('rMode').textContent = 'Sur l\'écran élèves : PDF' + (P && P.black ? ' · écran noir' : '');
   else if (t !== 'yt') $('rMode').textContent = 'Sur l\'écran élèves : ' + KIND[t].toLowerCase();
-  $('rName').textContent = (k + 1) + '. ' + (it.titre || 'Lien');
+  $('rName').textContent = lab(k) + '. ' + (it.titre || 'Lien') + (it._nom ? ' · ' + it._nom : '');
+  $('rTl').hidden = true; $('rTl')._k = '';
   $('rYt').textContent = '';
   if (t === 'yt') ytInfo(it).then(inf => { if (inf && (prep >= 0 ? prep : C.i) === k) $('rYt').textContent = 'YouTube : ' + inf.t + (inf.a ? ' · ' + inf.a : ''); });
   else $('rYt').textContent = t === 'pdf' ? 'Fichier : ' + it.pdf.nom : it.url;
@@ -1468,7 +1576,7 @@ function drawDash() {
   else if (t === 'yt' && R.apercu === 'fixe') { pvOff(); }
   else pvCue(it, prep < 0);
   const nx = C.its[C.i + 1];
-  const nxt = nx && prep < 0 ? (ytId(nx.url) ? `<img src="${esc(thumb(nx.url))}" alt="">` : '') + `<span>Ensuite : <b>${esc((C.i + 2) + '. ' + (nx.titre || 'Lien'))}</b>${nx.note ? ' — ' + esc(nx.note) : ''}</span>` : '';
+  const nxt = nx && prep < 0 ? (ytId(nx.url) ? `<img src="${esc(thumb(nx.url))}" alt="">` : '') + `<span>Ensuite : <b>${esc(lab(C.i + 1) + '. ' + (nx._sub && nx._sub !== 'a' ? (nx._nom || 'extrait ' + nx._sub) : nx.titre || 'Lien'))}</b>${nx.note ? ' — ' + esc(nx.note) : ''}</span>` : '';
   $('rNext').innerHTML = nxt;
   if (t === 'pdf') dashPdf(it, k, nxt);
 }
@@ -1525,6 +1633,7 @@ if (ROLE === 'prof' && bc) bc.onmessage = ({ data: m }) => {
   else if (m.c === 'state' && link && Date.now() > stuHold) { stu.st = m.st; onState({ data: m.st }); }
   else if (m.c === 'key' && link) doKey(m.key);
   else if (m.c === 'size' && m.w && m.h) { stuAR = m.w / m.h; if (P) { drawFrame(); drawPdfCtl(); } }
+  else if (m.c === 'autostop' && link && m.ench && chainOK(C.i)) goItem(C.i + 1, { chain: true });
   else if (m.c === 'autostop' && link) { autoStopped = true; frozen = false; shown = false; stu.st = 2; stu.vol = 0; hold(); setPP(false); drawCovers(); }
 };
 $('cDual').addEventListener('click', () => {
@@ -1549,7 +1658,7 @@ function bootEleves() {
   $('shield').addEventListener('click', e => { e.stopImmediatePropagation(); send({ c: 'key', key: ' ' }); }, true);
   $('fsAsk').addEventListener('click', () => { try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {} $('fsAsk').hidden = true; });
   document.addEventListener('fullscreenchange', () => { $('fsAsk').hidden = !!document.fullscreenElement; });
-  let p = null, ready = false, pend = [], fin = null, fadeS = 2, stopping = false, fI = null, SP = null, rzS;
+  let p = null, ready = false, pend = [], fin = null, ench = false, fadeS = 2, stopping = false, fI = null, SP = null, rzS;
   addEventListener('resize', () => { clearTimeout(rzS); rzS = setTimeout(() => { const m = SP; if (m) pdfDoc(m.key).then(doc => { if (SP === m && doc) pdfMain(doc, m.page, m.v, true); }).catch(() => {}); sendSize(); }, 150); });
   const sendSize = () => send({ c: 'size', w: $('cView').clientWidth, h: $('cView').clientHeight });
   function sFade(to, ms, then) {
@@ -1575,11 +1684,12 @@ function bootEleves() {
   }
   bc.onmessage = ({ data: m }) => {
     if (m.c === 'cue') {
-      fin = m.fin; fadeS = m.fade; stopping = false; SP = null; $('pdfWrap').hidden = true;
+      fin = m.fin; ench = !!m.ench; fadeS = m.fade; stopping = false; SP = null; $('pdfWrap').hidden = true;
       $('cFrame').hidden = true; $('cFrame').removeAttribute('src'); $('ytWrap').hidden = false;
       if (!p) make(m.o); else run(() => p.cueVideoById(m.o));
     }
     else if (m.c === 'play') { stopping = false; run(() => p.playVideo()); }
+    else if (m.c === 'fin') { fin = m.fin; ench = !!m.ench; stopping = false; }
     else if (m.c === 'fade') run(() => sFade(m.to, m.ms, () => {
       if (m.pause) p.pauseVideo();
       if (m.cu != null) $('curtain').classList.toggle('on', m.cu);
@@ -1606,7 +1716,8 @@ function bootEleves() {
       const t = p.getCurrentTime() || 0, st = p.getPlayerState();
       send({ c: 'status', t, d: p.getDuration() || 0, st, vol: p.getVolume() });
       // fin de l'extrait gérée ici : la fenêtre Élèves reste visible, donc ses minuteries restent précises
-      if (fin != null && st === 1 && !stopping && t >= fin - fadeS) {
+      if (fin != null && st === 1 && !stopping && ench && t >= fin - 0.15) { stopping = true; send({ c: 'autostop', ench: true }); }
+      else if (fin != null && st === 1 && !stopping && !ench && t >= fin - fadeS) {
         stopping = true;
         sFade(0, Math.max(300, Math.min(fadeS, fin - t + 0.2) * 1000), () => { p.pauseVideo(); $('curtain').classList.add('on'); send({ c: 'autostop' }); });
       }
@@ -2058,6 +2169,101 @@ async function importPdfPack(f) {
     toast(n + ' PDF gardé' + (n > 1 ? 's' : '') + ' sur ce PC ✓');
   } catch { toast('Ce paquet de PDF est abîmé.'); }
 }
+
+/* ---------- frise des extraits (tableau de bord) ---------- */
+function drawTl(it, t, d) {
+  const el = $('rTl'), sib = [];
+  C.its.forEach((x, j) => { if (x._g === it._g && x._sub) sib.push(j); });
+  if (sib.length < 2 || !d) { el.hidden = true; return; }
+  el.hidden = false;
+  const key = it._g + '|' + Math.round(d) + '|' + C.i;
+  if (el._k !== key) {
+    el._k = key;
+    el.innerHTML = sib.map(j => {
+      const x = C.its[j], a = x.debut || 0, b = x.fin != null ? x.fin : d;
+      return `<button data-k="${j}" class="${j === C.i ? 'on' : ''}" style="left:${a / d * 100}%;width:max(24px, ${(b - a) / d * 100}%)" title="${esc(lab(j) + (x._nom ? ' · ' + x._nom : '') + ' · ' + extLabel(x))}">${esc(x._sub)}</button>`;
+    }).join('') + '<i></i>';
+  }
+  el.lastChild.style.left = Math.min(100, t / d * 100) + '%';
+}
+$('rTl').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) goItem(+b.dataset.k); });
+
+/* ---------- régler les extraits en écoutant (éditeur) ---------- */
+let LX = null;   // { it, j, p, ready, stopAt }
+const lxList = it => [it, ...(it.ext || [])];
+function openListen(it) {
+  const id = ytId(it.url); if (!id) return;
+  LX = { it, j: 0, p: null, ready: false, stopAt: null };
+  $('lT').textContent = 'Régler en écoutant · ' + (it.titre || 'Vidéo');
+  $('lMsg').textContent = 'Choisissez un extrait, lancez la vidéo, puis cliquez au bon moment sur « Début ici » ou « Fin ici ».';
+  $('lHost').outerHTML = '<div id="lHost"></div>';
+  show('dListen');
+  drawListen();
+  const lx = LX;
+  loadYT().then(() => {
+    if (LX !== lx) return;
+    const vars = { start: it.debut || 0, rel: 0, playsinline: 1, controls: 1, iv_load_policy: 3 };
+    if (!isFile) vars.origin = location.origin;
+    lx.p = new YT.Player('lHost', { videoId: id, playerVars: vars, events: {
+      onReady: () => { lx.ready = true; },
+      onError: () => { $('lMsg').textContent = isFile ? 'YouTube refuse de jouer dans un fichier ouvert depuis le PC : ouvrez plutôt l\'adresse en ligne pour régler en écoutant.' : 'Cette vidéo ne peut pas être lue ici.'; }
+    } });
+  }).catch(() => { $('lMsg').textContent = 'Le lecteur YouTube ne s\'est pas chargé (pas d\'internet ?).'; });
+}
+function drawListen() {
+  const lx = LX; if (!lx) return;
+  const xs = lxList(lx.it);
+  $('lList').innerHTML = xs.map((x, j) => {
+    const nom = j ? x.nom : lx.it.nomExt;
+    return `<div class="lrow${j === lx.j ? ' on' : ''}" data-j="${j}">
+      <label><input type="radio" name="lx" ${j === lx.j ? 'checked' : ''}> <b>${String.fromCharCode(97 + j)}</b> ${esc(nom || (xs.length > 1 ? 'Extrait ' + String.fromCharCode(97 + j) : 'Extrait'))}</label>
+      Début <button data-adj="debut,-1">−1 s</button><b class="t">${esc(fmtT(x.debut) || '0:00')}</b><button data-adj="debut,1">+1 s</button>
+      Fin <button data-adj="fin,-1">−1 s</button><b class="t">${esc(fmtT(x.fin) || 'fin')}</b><button data-adj="fin,1">+1 s</button>
+    </div>`;
+  }).join('');
+}
+const lxNow = () => { try { return LX && LX.ready ? LX.p.getCurrentTime() || 0 : 0; } catch { return 0; } };
+function lxSet(f, v) {
+  const lx = LX, x = lxList(lx.it)[lx.j];
+  x[f] = Math.max(0, Math.round(v));
+  if (f === 'debut' && x.fin != null && x.fin <= x.debut) x.fin = null;
+  if (cur && S[cur]) touch();
+  drawListen(); renderEd();
+}
+$('lList').addEventListener('click', e => {
+  const r = e.target.closest('[data-j]'); if (!r || !LX) return;
+  LX.j = +r.dataset.j;
+  const a = e.target.closest('[data-adj]');
+  if (a) {
+    const [f, d] = a.dataset.adj.split(','), x = lxList(LX.it)[LX.j];
+    const base = x[f] != null ? x[f] : f === 'fin' ? Math.round(lxNow()) : 0;
+    lxSet(f, base + +d);
+    try { LX.ready && LX.p.seekTo(f === 'fin' ? Math.max(0, x.fin - 3) : x.debut, true); } catch {}
+    return;
+  }
+  drawListen();
+});
+$('lDeb').addEventListener('click', () => { if (LX) lxSet('debut', lxNow()); });
+$('lFin').addEventListener('click', () => { if (LX) lxSet('fin', lxNow()); });
+$('lPlay').addEventListener('click', () => {
+  const lx = LX; if (!lx || !lx.ready) return;
+  const x = lxList(lx.it)[lx.j];
+  try { lx.p.seekTo(x.debut || 0, true); lx.p.playVideo(); } catch {}
+  lx.stopAt = x.fin;
+});
+$('lNew').addEventListener('click', () => {
+  const lx = LX; if (!lx) return;
+  (lx.it.ext ||= []).push({ nom: '', debut: Math.round(lxNow()), fin: null, note: '' });
+  lx.j = lx.it.ext.length; if (cur && S[cur]) touch(); drawListen(); renderEd();
+});
+setInterval(() => {
+  const lx = LX; if (!lx || $('dListen').hidden) return;
+  const t = lxNow(); $('lNow').textContent = fmtT(t);
+  if (lx.stopAt != null && t >= lx.stopAt) { lx.stopAt = null; try { lx.p.pauseVideo(); } catch {} }
+}, 200);
+new MutationObserver(() => {
+  if ($('dListen').hidden && LX) { try { LX.p && LX.p.destroy(); } catch {} LX = null; if (cur) renderEd(); }
+}).observe($('dListen'), { attributes: true, attributeFilter: ['hidden'] });
 
 /* ---------- réglages ---------- */
 function renderSet() {
