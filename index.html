@@ -189,6 +189,18 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 #cView:fullscreen .fsbar{display:flex}
 #cView:fullscreen.mv .fsbar{opacity:1}
 #cView:fullscreen:not(.mv) .shield{cursor:none}
+.rinfo{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;background:#1d1a17;color:#f2efe9;padding:20px;z-index:7}
+.rinfo b{font-size:15px;opacity:.7;font-weight:500}
+.rinfo span:first-of-type{font-size:clamp(24px,3.4vw,40px);font-weight:800;line-height:1.1}
+.rinfo span:last-child{font-size:20px}
+.fsask{position:absolute;inset:0;z-index:9;background:#000;color:#fff;border:0;border-radius:0;font-size:28px;font-weight:700;display:grid;place-content:center;gap:8px}
+.fsask small{font-size:16px;font-weight:400;opacity:.7}
+html.eleves header,html.eleves main,html.eleves .cls .ch,html.eleves .cls .rl,html.eleves .cls .ctl,html.eleves .cls .keys,html.eleves .cls .note,html.eleves .cls .msg{display:none!important}
+html.eleves .cls .cb{grid-template-columns:minmax(0,1fr)}
+html.eleves .cls{grid-template-rows:minmax(0,1fr);background:#000}
+html.eleves .cls .stage{padding:0;grid-template-rows:minmax(0,1fr)}
+html.eleves .cls .view{border-radius:0}
+html.eleves .shield{cursor:none}
 .cls .keys{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;opacity:.8}
 .cls .keys kbd{background:#2a2622;color:#fff;border-color:#ffffff40;margin-right:3px}
 .cls .keys button{min-height:28px;padding:0 8px;font-size:13px}
@@ -279,6 +291,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 <div class="cls" id="cls" hidden>
   <div class="ch">
     <b id="cTitle"></b>
+    <button id="cDual">🖥 Écran élèves</button>
     <button id="cTabs">Tout ouvrir en onglets</button>
     <button id="cKeys">Raccourcis</button>
     <button id="cQuit">Quitter ✕</button>
@@ -294,6 +307,8 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
           <div class="fsbar"><button id="fsPP">▶</button><span id="fsTime"></span><button id="fsOut">Quitter le plein écran</button></div>
           <div class="osd" id="osd" hidden></div>
         </div>
+        <div class="rinfo" id="rinfo" hidden><b>Sur l'écran élèves</b><span id="rName"></span><span id="rState"></span></div>
+        <button class="fsask" id="fsAsk" hidden>Cliquez ici pour passer en plein écran<small>ou appuyez sur F11</small></button>
         <iframe id="cFrame" hidden referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen"></iframe>
         <div class="msg" id="cMsg" hidden></div>
       </div>
@@ -328,6 +343,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
         <li><kbd>←</kbd> <kbd>→</kbd> : 5 s · <kbd>J</kbd> <kbd>L</kbd> : 10 s · <kbd>R</kbd> : début de l'extrait · <kbd>M</kbd> : couper / remettre le son en fondu · <kbd>↑</kbd> <kbd>↓</kbd> : volume.</li>
         <li><kbd>B</kbd> : écran noir, le son continue. <kbd>H</kbd> : bandeau du haut et logo — automatique (cachés quelques secondes au démarrage, quand YouTube affiche son titre), toujours cachés, ou jamais cachés.</li>
         <li>Avant la lecture et à chaque pause, un rideau noir cache la vidéo (titres, suggestions). À la fin de l'extrait, le son baisse, le rideau tombe et la vidéo se met en pause.</li>
+        <li><b>Deux écrans</b> (PC en mode « Étendre » : touches Windows + P) : « 🖥 Écran élèves » ouvre une fenêtre à placer sur le vidéoprojecteur. Elle ne montre que la vidéo, la page ou le noir. Vous pilotez tout depuis votre écran.</li>
         <li>« ⚙ Réglages YouTube » donne accès à la barre de YouTube (sous-titres, qualité, vitesse). Refermez-la pour retrouver les raccourcis.</li>
         <li>Une page web reste blanche ou affiche un refus ? Certains sites interdisent d'être affichés dans une autre page : cliquez sur « Ouvrir dans un onglet ↗ ».</li>
       </ul>
@@ -782,6 +798,21 @@ let maskUntil = 0;
 const bump = () => { maskUntil = Date.now() + (+R.cacheSec || 4) * 1000; };
 let muted = false, ytCtl = false;
 const isFile = location.protocol === 'file:';
+const ROLE = location.hash === '#eleves' ? 'eleves' : 'prof';
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('mes-seances-ecran') : null;
+const send = m => { try { bc && bc.postMessage(m); } catch {} };
+let link = false, stuWin = null, localYt = null, localReady = false;
+let stu = { t: 0, d: 0, st: -1, vol: 100 }, stuHold = 0;
+const hold = () => { stuHold = Date.now() + 600; };
+const proxy = {
+  getPlayerState: () => stu.st, getCurrentTime: () => stu.t, getDuration: () => stu.d, getVolume: () => stu.vol,
+  setVolume: v => { stu.vol = v; send({ c: 'vol', v }); },
+  playVideo: () => { stu.st = 1; hold(); send({ c: 'play' }); onState({ data: 1 }); },
+  pauseVideo: () => { stu.st = 2; hold(); send({ c: 'pause' }); onState({ data: 2 }); },
+  stopVideo: () => { stu.st = 0; send({ c: 'stop' }); },
+  seekTo: t => { stu.t = t; hold(); send({ c: 'seek', t }); },
+  cueVideoById: o => { stu.t = o.startSeconds || 0; stu.st = 5; hold(); send({ c: 'cue', o }); }
+};
 
 function loadYT() {
   if (window.YT && YT.Player) return Promise.resolve();
@@ -823,6 +854,7 @@ function startClass(id, given) {
   document.body.style.overflow = 'hidden';
   try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
   drawCList();
+  if (ROLE === 'prof') send({ c: 'ping' });
   goItem(0);
 }
 function drawCList() {
@@ -845,6 +877,7 @@ function drawCovers() {
   $('curtain').classList.toggle('on', !shown || black);
   const m = maskMode === 'on' || (maskMode === 'auto' && (ytCtl || Date.now() < maskUntil));
   $('mTop').classList.toggle('on', m); $('mLogo').classList.toggle('on', m);
+  if (link) { const cv = { c: 'covers', cu: !shown || black, m }; const k = JSON.stringify(cv); if (k !== drawCovers.last) { drawCovers.last = k; send(cv); } }
   $('cBlack').classList.toggle('on', black);
   $('cMask').classList.toggle('on', maskMode !== 'auto');
   $('cBlack').textContent = black ? '■ Écran noir (B)' : '□ Écran noir (B)';
@@ -868,17 +901,21 @@ function showItem(k) {
   shown = false; black = !!it.noir; maskMode = it.haut ? 'off' : 'auto'; maskUntil = 0;
   setYtCtl(false);
   drawCovers();
+  $('rinfo').hidden = !link;
+  $('rName').textContent = (k + 1) + '. ' + (it.titre || 'Lien');
+  drawCovers.last = '';
+  if (link && t !== 'yt') { send({ c: 'frame', url: frameUrl(it.url) }); $('rState').textContent = KIND[t] + ' affichée'; }
   if (t === 'yt') {
     $('cFrame').hidden = true; $('cFrame').removeAttribute('src');
-    $('ytWrap').hidden = false;
+    $('ytWrap').hidden = link;
     $('cCtl').classList.remove('web');
     cueYT(it);
   } else {
     try { yt && ytReady && yt.pauseVideo(); } catch {}
     $('ytWrap').hidden = true;
     $('cCtl').classList.add('web');
-    $('cFrame').hidden = false;
-    $('cFrame').src = frameUrl(it.url);
+    $('cFrame').hidden = link;
+    if (!link) $('cFrame').src = frameUrl(it.url);
     msg('Page blanche ou refusée ? Ce site interdit l\'affichage dans une autre page.', 'Ouvrir dans un onglet ↗', openUrl(it), 7000);
   }
   updTime();
@@ -902,25 +939,21 @@ function cueYT(it) {
     return;
   }
   ytQueue = it;
-  if (yt) return;
+  if (yt || link) return;
   loadYT().then(() => {
     const vars = { start, rel: 0, playsinline: 1, controls: 1, fs: 0, iv_load_policy: 3, disablekb: 1 };
     if (!isFile) vars.origin = location.origin;
-    yt = new YT.Player('ytHost', {
+    yt = localYt = new YT.Player('ytHost', {
       videoId: id, playerVars: vars,
       events: {
         onReady: () => {
+          localReady = true; if (link) return;
           ytReady = true;
           try { yt.setVolume(R.volume); } catch {}
           const q = ytQueue; ytQueue = null;
           if (q && ytId(q.url) !== id) yt.cueVideoById({ videoId: ytId(q.url), startSeconds: q.debut || 0 });
         },
-        onStateChange: e => {
-          setPP(e.data === 1);
-          // lecture lancée depuis la barre YouTube : on montre l'image ; arrêt : rideau
-          if (e.data === 1 && !shown) { shown = true; bump(); drawCovers(); }
-          if ((e.data === 2 || e.data === 0 || e.data === 5) && shown && !fading) { shown = false; drawCovers(); }
-        },
+        onStateChange: e => { if (!link) onState(e); },
         onError: e => {
           const it2 = C && C.its[C.i];
           if (![2, 100, 101, 150].includes(e.data)) ytBad = true;
@@ -929,6 +962,12 @@ function cueYT(it) {
       }
     });
   }).catch(() => { if (C) ytFallback(C.its[C.i], 'net'); });
+}
+function onState(e) {
+  setPP(e.data === 1);
+  // lecture lancée depuis la barre YouTube : on montre l'image ; arrêt : rideau
+  if (e.data === 1 && !shown) { shown = true; bump(); drawCovers(); }
+  if ((e.data === 2 || e.data === 0 || e.data === 5) && shown && !fading) { shown = false; drawCovers(); }
 }
 function setPP(on) {
   const t = on ? '⏸ Pause' : '▶ Lecture';
@@ -1006,6 +1045,7 @@ function toggleMasks() {
   osd({ auto: 'Bandeau : caché quelques secondes au démarrage', on: 'Bandeau : toujours caché', off: 'Bandeau : jamais caché' }[maskMode]);
 }
 function toggleFS() {
+  if (link && ROLE === 'prof') { osd('Plein écran : cliquez sur l\'écran élèves, ou F11 là-bas'); return; }
   try {
     if (document.fullscreenElement === $('cView')) { document.exitFullscreen(); }
     else $('cView').requestFullscreen?.().catch(() => {});
@@ -1029,6 +1069,7 @@ function updTime() {
   $('cTime').textContent = txt; $('fsTime').textContent = txt;
   $('cExt').textContent = extLabel(it);
   drawCovers();
+  if (link) $('rState').textContent = (playing() ? '▶ Lecture ' : '⏸ Pause ') + fmtT(t) + ' · ' + (!shown || black ? 'écran noir' : 'image visible');
   const a = it.debut || 0, b = it.fin != null ? it.fin : d;
   if (d) {
     $('cBarEx').style.left = (a / d * 100) + '%';
@@ -1075,6 +1116,7 @@ $('cls').addEventListener('click', e => { const b = e.target.closest('button'); 
 function quitClass() {
   const end = () => {
     try { yt && ytReady && yt.stopVideo(); } catch {}
+    if (link) send({ c: 'blank' });
     $('cFrame').removeAttribute('src');
     $('cls').hidden = true; document.body.style.overflow = ''; C = null;
     try { document.fullscreenElement && document.exitFullscreen(); } catch {}
@@ -1095,16 +1137,107 @@ addEventListener('keydown', e => {
   }
   if (!C || open || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.matches('input:not([type=range]),textarea,select')) return;
-  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (doKey(e.key)) e.preventDefault();
+});
+function doKey(key) {
+  if (!C) return false;
+  const k = key.length === 1 ? key.toLowerCase() : key;
   const map = {
     ' ': togglePlay, k: togglePlay, f: toggleFS, m: toggleMute, b: toggleBlack, h: toggleMasks, r: restart,
     ArrowLeft: () => seekBy(-5), ArrowRight: () => seekBy(5), j: () => seekBy(-10), l: () => seekBy(10),
     ArrowUp: () => volBy(10), ArrowDown: () => volBy(-10),
     PageDown: () => goItem(C.i + 1), PageUp: () => goItem(C.i - 1)
   };
-  if (/^[1-9]$/.test(k)) { e.preventDefault(); goItem(+k - 1); return; }
-  if (map[k]) { e.preventDefault(); map[k](); }
+  if (/^[1-9]$/.test(k)) { goItem(+k - 1); return true; }
+  if (map[k]) { map[k](); return true; }
+  return false;
+}
+
+/* ---------- deux écrans ---------- */
+function setLink(on) {
+  if (on === link) return;
+  const wasI = C ? C.i : -1;
+  if (on) {
+    try { localYt && localReady && localYt.pauseVideo(); } catch {}
+    link = true; yt = proxy; ytReady = true; ytBad = false;
+  } else {
+    link = false; yt = localYt; ytReady = !!(localYt && localReady); stuWin = null;
+  }
+  $('cDual').textContent = on ? '🖥 Écran élèves : connecté' : '🖥 Écran élèves';
+  $('cDual').classList.toggle('on', on);
+  if (C && wasI >= 0) { C.i = -1; showItem(wasI); }
+  if (ROLE === 'prof' && C) osd(on ? 'Écran élèves connecté' : 'Écran élèves fermé : retour sur cet écran');
+}
+if (ROLE === 'prof' && bc) bc.onmessage = ({ data: m }) => {
+  if (m.c === 'hello') setLink(true);
+  else if (m.c === 'bye') setLink(false);
+  else if (m.c === 'status' && link) {
+    stu.t = m.t; stu.d = m.d; stu.vol = fading ? stu.vol : m.vol;
+    if (Date.now() > stuHold && m.st !== stu.st) { stu.st = m.st; onState({ data: m.st }); }
+  }
+  else if (m.c === 'state' && link && Date.now() > stuHold) { stu.st = m.st; onState({ data: m.st }); }
+  else if (m.c === 'key' && link) doKey(m.key);
+};
+$('cDual').addEventListener('click', () => {
+  if (link && stuWin && !stuWin.closed) { stuWin.focus(); return; }
+  if (!bc) { toast('Ce navigateur ne permet pas le double écran.'); return; }
+  const w = 1280, h = 720, left = (window.screenX || 0) + (screen.availWidth || screen.width || 1280);
+  stuWin = window.open(location.pathname + location.search + '#eleves', 'mes-seances-eleves', `popup,left=${left},top=0,width=${w},height=${h}`);
+  if (!stuWin) { toast('Firefox a bloqué la fenêtre : autorisez les pop-ups (barre jaune › Options), puis recommencez.'); return; }
+  toast('Glissez la fenêtre « Élèves » sur le vidéoprojecteur si elle n\'y est pas, puis cliquez dedans pour le plein écran.');
 });
+setInterval(() => { if (link && stuWin && stuWin.closed) setLink(false); }, 1000);
+addEventListener('beforeunload', () => { if (link) send({ c: 'blank' }); });
+
+/* fenêtre Élèves */
+function bootEleves() {
+  document.documentElement.classList.add('eleves');
+  document.title = 'Écran élèves';
+  $('cls').hidden = false; document.body.style.overflow = 'hidden';
+  $('ytWrap').hidden = true; $('cFrame').hidden = true; $('shield').hidden = false;
+  $('curtain').classList.add('on'); $('mTop').classList.remove('on'); $('mLogo').classList.remove('on');
+  $('fsAsk').hidden = false;
+  $('shield').addEventListener('click', e => { e.stopImmediatePropagation(); send({ c: 'key', key: ' ' }); }, true);
+  $('fsAsk').addEventListener('click', () => { try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {} $('fsAsk').hidden = true; });
+  document.addEventListener('fullscreenchange', () => { $('fsAsk').hidden = !!document.fullscreenElement; });
+  let p = null, ready = false, pend = [];
+  const run = f => { if (ready) { try { f(); } catch {} } else pend.push(f); };
+  function make(o) {
+    loadYT().then(() => {
+      const vars = { start: o.startSeconds || 0, rel: 0, playsinline: 1, controls: 1, fs: 0, iv_load_policy: 3, disablekb: 1 };
+      if (!isFile) vars.origin = location.origin;
+      p = new YT.Player('ytHost', { videoId: o.videoId, playerVars: vars, events: {
+        onReady: () => { ready = true; pend.splice(0).forEach(f => { try { f(); } catch {} }); },
+        onStateChange: e => send({ c: 'state', st: e.data })
+      } });
+    }).catch(() => {});
+  }
+  bc.onmessage = ({ data: m }) => {
+    if (m.c === 'cue') {
+      $('cFrame').hidden = true; $('cFrame').removeAttribute('src'); $('ytWrap').hidden = false;
+      if (!p) make(m.o); else run(() => p.cueVideoById(m.o));
+    }
+    else if (m.c === 'play') run(() => p.playVideo());
+    else if (m.c === 'pause') run(() => p.pauseVideo());
+    else if (m.c === 'stop') run(() => p.stopVideo());
+    else if (m.c === 'seek') run(() => p.seekTo(m.t, true));
+    else if (m.c === 'vol') run(() => p.setVolume(m.v));
+    else if (m.c === 'covers') { $('curtain').classList.toggle('on', m.cu); $('mTop').classList.toggle('on', m.m); $('mLogo').classList.toggle('on', m.m); }
+    else if (m.c === 'frame') { run(() => p.pauseVideo()); $('ytWrap').hidden = true; $('cFrame').hidden = false; $('cFrame').src = m.url; }
+    else if (m.c === 'blank') { run(() => p.pauseVideo()); $('cFrame').hidden = true; $('cFrame').removeAttribute('src'); $('ytWrap').hidden = false; $('curtain').classList.add('on'); }
+    else if (m.c === 'ping') send({ c: 'hello' });
+  };
+  setInterval(() => {
+    if (!p || !ready) return;
+    try { send({ c: 'status', t: p.getCurrentTime() || 0, d: p.getDuration() || 0, st: p.getPlayerState(), vol: p.getVolume() }); } catch {}
+  }, 200);
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'F11' || e.key === 'Escape') return;
+    e.preventDefault(); send({ c: 'key', key: e.key });
+  });
+  addEventListener('beforeunload', () => send({ c: 'bye' }));
+  send({ c: 'hello' });
+}
 // si le clavier part quand même dans le lecteur YouTube, on le rend à la page
 addEventListener('blur', () => setTimeout(() => { if (C && !ytCtl && document.activeElement?.tagName === 'IFRAME' && document.activeElement.closest('#ytWrap')) { document.activeElement.blur(); window.focus(); } }, 0));
 $('bClass').addEventListener('click', () => startClass(cur));
@@ -1235,7 +1368,8 @@ saveLocal();
 applyView();
 renderList();
 setSync(Object.keys(live()).length ? 'Séances chargées' : 'Prêt');
-if (!location.hash.startsWith('#play=')) loadSite();
+if (ROLE === 'eleves' && bc) { bootEleves(); }
+else if (!location.hash.startsWith('#play=')) loadSite();
 if (location.hash.startsWith('#play=')) {
   try {
     const pk = b64d(location.hash.slice(6));
