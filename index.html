@@ -228,6 +228,41 @@ html.eleves .shield{cursor:none}
 .cls .keys kbd{background:#2a2622;color:#fff;border-color:#ffffff40;margin-right:3px}
 .cls .keys button{min-height:28px;padding:0 8px;font-size:13px}
 .cls a.out{color:#fff;font-size:15px}
+/* PDF */
+[data-t=pdf] .num{background:#c8371e}
+.pdfic{width:44px;aspect-ratio:3/4;margin:8px auto 0;border-radius:4px;background:#fff;color:#c8371e;border:2px solid #c8371e;font-weight:800;display:grid;place-items:center;font-size:12px}
+html.compact .pdfic{display:none}
+.kind .warn{color:#c8371e;font-weight:700}
+.kind button{min-height:28px;padding:0 8px;font-size:13px}
+.add.drop{border-color:var(--acc2);background:#00000008}
+#pdfWrap{position:absolute;inset:0;background:#000}
+#pdfScroll{position:absolute;inset:0;overflow:auto;display:grid;scrollbar-width:none}
+#pdfScroll::-webkit-scrollbar{display:none}
+#pdfCv{margin:auto;display:block;background:#fff}
+.pdfBlack{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}
+.pdfBlack.on{opacity:1}
+.pdfMiss{position:absolute;inset:0;z-index:8;background:#1d1a17;color:#f2efe9;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
+.pdfMiss[hidden]{display:none}
+.pdfMiss p{font-size:22px;margin:0;max-width:34em}
+.pdfMiss small{opacity:.7;font-size:15px}
+.cls .pdfMiss .go{background:#fff;color:#1a1816;border-color:#fff;font-size:19px;min-height:52px}
+.cls .ctl[hidden]{display:none}
+.cls .ctlp button{min-height:44px;font-size:16px}
+.cls .ctlp button.on{background:#ffffff26;border-color:#fff}
+.cls .ctlp b{font-size:19px;min-width:7em;text-align:center}
+.cls .ctlp .zl{font-size:14px;opacity:.85;min-width:4.5em;text-align:center}
+.cls .ctlp .kh{font-size:13px;opacity:.75;flex:1 1 260px}
+.cls .ctlp .kh kbd{background:#2a2622;color:#fff;border-color:#ffffff40}
+.rprev.pdf{aspect-ratio:auto;align-self:stretch;min-height:180px;background:#2a2622}
+#rPdf{position:absolute;inset:0;margin:auto;background:#fff;max-width:100%;max-height:100%;width:auto!important;height:auto!important}
+.rnext kbd,.rinfo kbd{background:#2a2622;color:#fff;border-color:#ffffff40}
+.rnext canvas{background:#fff;border-radius:4px;flex:none}
+.pvbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:#ffffff30;z-index:2}
+.pvbar i{display:block;height:100%;width:0;background:#ffd166}
+.pvled{position:absolute;right:10px;top:10px;background:#000c;color:#ffd166;font-size:13px;padding:3px 8px;border-radius:6px;z-index:2}
+.pvled.ok{color:#8fe09a}
+#pvBox.kick{pointer-events:auto;cursor:pointer}
+.pvkick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#e0a400;color:#1a1816;font-size:18px;font-weight:700;padding:12px 18px;border-radius:10px;z-index:3;pointer-events:none;box-shadow:0 4px 18px #0008}
 
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:60;max-width:calc(100vw - 32px)}
 .toast button{background:transparent;color:var(--bg);border-color:#ffffff60;min-height:38px}
@@ -247,7 +282,7 @@ html.eleves .shield{cursor:none}
     <button id="bImp">Importer</button>
     <button id="bPub">⇪ Publier</button>
     <button id="bSave">💾 Enregistrer le fichier</button>
-    <input type="file" id="fImp" accept=".html,.htm,.json" hidden>
+    <input type="file" id="fImp" accept=".html,.htm,.json,.mspdf" hidden>
   </div>
 </header>
 
@@ -301,6 +336,10 @@ html.eleves .shield{cursor:none}
           <button class="go" id="bAdd">Ajouter</button>
         </div>
         <p class="hint">Un lien YouTube copié « à partir de 1:23 » garde son début. Plusieurs liens ? <button class="ghost" id="bBulk" style="min-height:32px;padding:0 6px;text-decoration:underline">Coller une liste</button></p>
+        <div class="row"><button id="bPdf">📄 Ajouter un PDF de mon ordinateur</button></div>
+        <p class="hint">Le PDF reste dans Firefox sur ce PC : il n'est jamais mis en ligne. On peut aussi le glisser ici. Un fichier Word ou LibreOffice : enregistrez-le d'abord en PDF (Fichier › Exporter au format PDF).</p>
+        <input type="file" id="fPdf" accept="application/pdf,.pdf" multiple hidden>
+        <input type="file" id="fPdfOne" accept="application/pdf,.pdf" hidden>
         <div id="bulkBox" hidden>
           <textarea id="bulk" rows="5" placeholder="Un lien par ligne"></textarea>
           <div class="row" style="margin-top:8px"><button class="go" id="bBulkAdd">Ajouter ces liens</button></div>
@@ -330,10 +369,12 @@ html.eleves .shield{cursor:none}
           <div class="fsbar"><button id="fsPP">▶</button><span id="fsTime"></span><button id="fsOut">Quitter le plein écran</button></div>
           <div class="osd" id="osd" hidden></div>
         </div>
+        <div id="pdfWrap" hidden><div id="pdfScroll"><canvas id="pdfCv"></canvas></div><div class="pdfBlack" id="pdfBlack"></div></div>
+        <div class="pdfMiss" id="pdfMiss" hidden><p id="pdfMissT"></p><button class="go" id="pdfFind">Où est ce fichier ?</button><small>Choisissez-le une fois : Firefox le garde sur ce PC, jamais en ligne.</small></div>
         <div class="rinfo" id="rinfo" hidden>
           <div class="rmode" id="rMode"></div>
           <div class="rnow">
-            <div class="rprev"><img id="rThumb" alt=""><div id="pvBox"><div id="pvHost"></div></div><iframe id="pvFrame" hidden referrerpolicy="strict-origin-when-cross-origin"></iframe><span class="rbadge" id="rBadge"></span></div>
+            <div class="rprev" id="rPrev"><img id="rThumb" alt=""><div id="pvBox"><div id="pvHost"></div></div><iframe id="pvFrame" hidden referrerpolicy="strict-origin-when-cross-origin"></iframe><canvas id="rPdf" hidden></canvas><span class="rbadge" id="rBadge"></span><span class="pvled" id="pvLed" hidden></span><span class="pvkick" id="pvKick" hidden>▶ Cliquez ici pour animer l'aperçu</span><div class="pvbar" id="pvBar" hidden><i id="pvBarI"></i></div></div>
             <div class="rtxt">
               <h2 id="rName"></h2>
               <div class="ryt" id="rYt"></div>
@@ -363,6 +404,12 @@ html.eleves .shield{cursor:none}
         <button id="cFs">⛶ Plein écran (F)</button>
         <button id="cYt">⚙ Réglages YouTube</button>
       </div>
+      <div class="ctl ctlp" id="cPdfCtl" hidden>
+        <button id="pPrev">◀ Page préc.</button><b id="pPg">Page …</b><button id="pNext">Page suiv. ▶</button>
+        <button id="pZm" aria-label="Zoom moins">−</button><span class="zl" id="pZl">100 %</span><button id="pZp" aria-label="Zoom plus">+</button>
+        <button id="pFitW">↔ Pleine largeur (W)</button><button id="pBlack">□ Écran noir (B)</button><button id="pFs">⛶ Plein écran (F)</button>
+        <span class="kh"><kbd>←</kbd><kbd>→</kbd> page · <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>0</kbd> page entière · <kbd>↑</kbd><kbd>↓</kbd> faire défiler</span>
+      </div>
       <div class="keys" id="cKeysLine"><span><kbd>Espace</kbd> pause en fondu</span><span><kbd>F</kbd> plein écran</span><span><kbd>←</kbd><kbd>→</kbd> 5 s</span><span><kbd>J</kbd><kbd>L</kbd> 10 s</span><span><kbd>M</kbd> muet</span><span><kbd>↑</kbd><kbd>↓</kbd> volume</span><span><kbd>G</kbd> pause image figée</span><span><kbd>B</kbd> écran noir</span><span><kbd>H</kbd> bandeau auto / toujours / jamais</span><span><kbd>1</kbd>…<kbd>9</kbd> ressource</span><button id="cKeysHide" aria-label="Masquer le rappel des touches">✕</button></div>
       <div class="note" id="cNote"></div>
     </div>
@@ -382,6 +429,7 @@ html.eleves .shield{cursor:none}
         <li>Avant la lecture et à chaque pause, un rideau noir cache la vidéo (titres, suggestions). À la fin de l'extrait, le son baisse, le rideau tombe et la vidéo se met en pause.</li>
         <li><b>Deux écrans</b> (PC en mode « Étendre » : touches Windows + P) : « 🖥 Écran élèves » ouvre une fenêtre à placer sur le vidéoprojecteur. Elle ne montre que la vidéo, la page ou le noir. Vous pilotez tout depuis votre écran.</li>
         <li>Avec l'écran élèves, votre écran devient un tableau de bord : aperçu muet de la vidéo, votre note en grand, compte à rebours de l'extrait, ressource suivante. Un clic sur une ressource de la liste la prépare <b>chez vous seulement</b> ; <kbd>Entrée</kbd>, un double-clic ou « Montrer aux élèves » l'envoie au vidéoprojecteur. Les touches <kbd>1</kbd>…<kbd>9</kbd> envoient directement.</li>
+        <li><b>PDF</b> : <kbd>←</kbd> <kbd>→</kbd> ou <kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd> changent de page (après la dernière page : ressource suivante). <kbd>+</kbd> <kbd>−</kbd> : zoom · <kbd>W</kbd> : pleine largeur · <kbd>0</kbd> : page entière · <kbd>↑</kbd> <kbd>↓</kbd> : faire défiler · <kbd>B</kbd> : écran noir. Avec l'écran élèves, votre écran montre la page affichée et la suivante.</li>
         <li>« ⚙ Réglages YouTube » donne accès à la barre de YouTube (sous-titres, qualité, vitesse). Refermez-la pour retrouver les raccourcis.</li>
         <li>Une page web reste blanche ou affiche un refus ? Certains sites interdisent d'être affichés dans une autre page : cliquez sur « Ouvrir dans un onglet ↗ ».</li>
       </ul>
@@ -395,8 +443,13 @@ html.eleves .shield{cursor:none}
       </ol>
       <h4>Retrouver vos séances sur un autre PC</h4>
       <p class="hint">Chez vous, après vos modifications : « ⇪ Publier », puis glissez seances.json sur GitHub. En classe, ouvrez simplement l'adresse du site : vos séances y sont. « 💾 Enregistrer le fichier » garde une copie complète sur votre PC, en secours.</p>
-      <h4>Les documents</h4>
-      <p class="hint">Un fichier Word ou LibreOffice rangé sur votre PC ne peut pas s'ouvrir depuis cette page. Mettez-le en ligne (Drive, OneDrive, Nextcloud, ENT…) et collez son lien de partage.</p>
+      <h4>Les PDF de votre ordinateur</h4>
+      <p class="hint">« 📄 Ajouter un PDF » range le fichier dans Firefox, sur ce PC seulement : il n'est jamais mis en ligne, même quand vous publiez (seul son nom part avec la séance). Sur un autre PC, deux façons de le retrouver :</p>
+      <ul>
+        <li>En mode Classe, la page affiche « Où est ce fichier ? » : choisissez-le (clé USB, Drive…) une seule fois, ce PC le garde.</li>
+        <li>Ou, chez vous, « 📦 Emporter mes PDF » (dans « Enregistrer le fichier » ou « Publier ») fait un seul paquet de tous vos PDF ; en classe, « Importer » ce paquet.</li>
+      </ul>
+      <p class="hint">Un fichier Word ou LibreOffice : enregistrez-le d'abord en PDF (Fichier › Exporter au format PDF). Un document en ligne (Drive, OneDrive, ENT…) : collez son lien de partage.</p>
     </div>
     <div class="bar"><button class="go" data-close>J'ai compris</button></div>
   </div>
@@ -418,6 +471,9 @@ html.eleves .shield{cursor:none}
       <h4>Cache du titre YouTube au démarrage</h4>
       <div class="chips" id="sCache"></div>
       <p class="hint">Durée pendant laquelle la bande du haut et le coin du logo restent noirs après chaque lancement ou saut. Allongez si un titre apparaît encore.</p>
+      <h4>Aperçu de la vidéo sur votre écran (avec l'écran élèves)</h4>
+      <div class="chips" id="sPv"></div>
+      <p class="hint">Animé : la vidéo tourne sans le son sur votre écran, en même temps que sur le vidéoprojecteur. Image fixe : seulement la miniature et une barre d'avancement, pour une connexion faible.</p>
       <h4>Lecteur en ligne</h4>
       <input id="sLect" type="url" placeholder="https://…/Mes-seances.html">
       <p class="hint">YouTube refuse de lire ses vidéos dans un fichier ouvert depuis le PC (erreur 153). Si ce même fichier est aussi en ligne à cette adresse, le mode Classe s'y ouvrira, avec le fondu. Vos séances restent dans votre fichier : le lecteur en ligne ne garde rien.</p>
@@ -456,6 +512,7 @@ html.eleves .shield{cursor:none}
       </ol>
       <p class="hint">Ce PC garde aussi une copie dans Firefox : en rouvrant le fichier ici, vous retrouvez vos dernières modifications.</p>
       <p class="hint" id="vMsg"></p>
+      <p class="hint pdfOut">Vos PDF ne sont pas dans ce fichier. Pour les emporter aussi : <button class="ghost bPdfOut" style="min-height:32px;padding:0 6px;text-decoration:underline">📦 Emporter mes PDF</button> (un seul fichier, à « Importer » sur l'autre PC).</p>
     </div>
     <div class="bar"><button data-close>Fermer</button><a class="big" id="vOk" style="min-height:44px;font-size:17px" download="Mes-seances.html">Télécharger</a></div>
   </div>
@@ -473,6 +530,7 @@ html.eleves .shield{cursor:none}
       <p class="hint">Une à deux minutes plus tard, l'adresse <b id="pSite"></b> affiche vos séances sur n'importe quel PC, sans rien importer. Si le PC de la salle montre encore l'ancienne version, rechargez la page (F5) quelques minutes plus tard.</p>
       <p class="hint">Vos séances (titres, liens, notes) sont alors visibles par toute personne qui connaît cette adresse.</p>
       <p class="hint" id="pMsg"></p>
+      <p class="hint pdfOut">Vos PDF ne sont jamais publiés. Pour les avoir en classe : <button class="ghost bPdfOut" style="min-height:32px;padding:0 6px;text-decoration:underline">📦 Emporter mes PDF</button>, puis « Importer » ce fichier sur le PC de la salle. Ou choisissez-les en classe, quand la page le demande.</p>
     </div>
     <div class="bar"><button data-close>Fermer</button><a class="big" id="pOk" style="min-height:44px;font-size:17px" download="seances.json">Télécharger seances.json</a></div>
   </div>
@@ -527,7 +585,10 @@ function kindOf(u) {
   if (/docs\.google|drive\.google|onedrive|sharepoint|1drv\.ms|dropbox|nextcloud|\/s\/[A-Za-z0-9]{8,}|\.pdf(\?|$)|\.docx?(\?|$)|\.odt|\.pptx?|\.odp/i.test(u)) return 'doc';
   return 'web';
 }
-const KIND = { yt: 'Vidéo', web: 'Page web', doc: 'Document' };
+const KIND = { yt: 'Vidéo', web: 'Page web', doc: 'Document', pdf: 'PDF' };
+const kindIt = it => it && it.pdf ? 'pdf' : kindOf(it && it.url || '');
+const usable = it => !!(it && (it.pdf || okUrl(fixUrl(it.url))));
+const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko';
 function fixUrl(u) {
   u = String(u || '').trim();
   if (!u) return '';
@@ -689,13 +750,31 @@ function renderEd() {
   updBtns();
   $('items').innerHTML = s.items.length ? s.items.map((it, i) => itemHTML(it, i, s.items.length)).join('')
     : '<p class="empty">Aucun lien pour l\'instant : collez-en un ci-dessous.</p>';
+  refreshPdfSt();
 }
 function updBtns() {
   const n = S[cur]?.items.length || 0;
   $('bClass').disabled = $('bOpen').disabled = !n;
 }
 function itemHTML(it, i, n) {
-  const k = kindOf(it.url), yt = k === 'yt', u = openUrl(it);
+  const k = kindIt(it), yt = k === 'yt', u = openUrl(it);
+  const tools = `<div class="tools">
+      <button data-a="up" title="Monter" aria-label="Monter"${i ? '' : ' disabled'}>↑</button>
+      <button data-a="down" title="Descendre" aria-label="Descendre"${i < n - 1 ? '' : ' disabled'}>↓</button>
+      <button data-a="del" title="Retirer" aria-label="Retirer">✕</button>
+    </div>`;
+  if (k === 'pdf') return `<div class="it" data-t="pdf" data-id="${esc(it.id)}">
+    <div><div class="num">${i + 1}</div><div class="pdfic">PDF</div></div>
+    <div class="body">
+      <div class="kind">PDF · ${esc(it.pdf.nom)} · ${esc(fmtSize(it.pdf.taille || 0))} · <span data-pst="${esc(it.pdf.key)}">…</span></div>
+      <div class="f2"><input data-f="titre" value="${esc(it.titre)}" aria-label="Titre" placeholder="Titre" style="grid-column:1/-1"></div>
+      <div class="f3">
+        <div><label class="l">Page de départ</label><input data-f="page" value="${esc(it.page || 1)}" inputmode="numeric" aria-label="Page de départ"></div>
+        <div class="nt"><label class="l">Note pour vous</label><input data-f="note" value="${esc(it.note)}" aria-label="Note" placeholder="Ex. montrer le schéma, puis la page 4"></div>
+      </div>
+    </div>
+    ${tools}
+  </div>`;
   return `<div class="it" data-t="${k}" data-id="${esc(it.id)}">
     <div><div class="num">${i + 1}</div>${yt ? `<img class="th" src="${esc(thumb(it.url))}" alt="" onerror="this.style.visibility='hidden'" loading="lazy">` : ''}</div>
     <div class="body">
@@ -731,6 +810,12 @@ $('eNiv').addEventListener('change', e => { const v = normNiv(e.target.value); i
 $('items').addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f) return;
   const row = e.target.closest('.it'), it = S[cur].items.find(x => x.id === row.dataset.id);
+  if (f === 'page') {
+    const v = parseInt(e.target.value, 10);
+    e.target.classList.toggle('bad', !(v >= 1));
+    if (v >= 1) { it.page = v; touch(); }
+    return;
+  }
   if (f === 'debut' || f === 'fin') {
     const t = parseT(e.target.value);
     e.target.classList.toggle('bad', Number.isNaN(t));
@@ -740,7 +825,7 @@ $('items').addEventListener('input', e => {
   else it[f] = e.target.value;
   if (f === 'url') { it.url = e.target.value.trim(); e.target.classList.toggle('bad', !okUrl(fixUrl(it.url))); }
   const a = row.querySelector('.kind a'), u = openUrl(it);
-  a.href = okUrl(u) ? u : '#';
+  if (a) a.href = okUrl(u) ? u : '#';
   touch();
 });
 $('items').addEventListener('change', e => {
@@ -757,6 +842,8 @@ $('items').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const arr = S[cur].items, i = arr.findIndex(x => x.id === b.closest('.it').dataset.id);
   const a = b.dataset.a;
+  if (a === 'voir') { pdfUrl(arr[i].pdf.key).then(u => u ? window.open(u, '_blank') : toast('Ce PDF n\'est pas sur ce PC.')); return; }
+  if (a === 'find') { findPdf(arr[i].pdf.key, () => refreshPdfSt()); return; }
   if (a === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
   if (a === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
   if (a === 'del') {
@@ -854,6 +941,7 @@ $('bOpen').addEventListener('click', () => openAll(S[cur]));
 
 /* ---------- mode Classe ---------- */
 let C = null;            // { s, its, i }
+let P = null;            // PDF affiché : { it, key, page, n, zoom, fitw, black, sy, doc }
 let prep = -1;           // ressource préparée (vue seulement par le professeur)
 let yt = null, ytReady = false, ytQueue = null, ytBad = false;
 let fadeT = null, fading = false, fadeDir = 0, autoStopped = false, tick = null;
@@ -899,12 +987,12 @@ const b64d = t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+')
 let remote = false;
 function startClass(id, given) {
   const s = given || S[id]; if (!s) return;
-  const its = s.items.filter(it => okUrl(fixUrl(it.url)));
+  const its = s.items.filter(usable);
   if (!its.length) { select(id); toast('Ajoutez d\'abord un lien à cette séance.'); return; }
   if (!given) { s.vu = Date.now(); saveLocal(); }
   if (!given && isFile && R.lecteur && its.some(it => ytId(it.url))) {
     const pack = { titre: s.titre, niveau: s.niveau, classe: s.classe, couleur: colOf(s.niveau), fondu: R.fondu,
-      items: its.map(({ url, titre, debut, fin, note, noir, haut, ytTitre, ytChaine }) => ({ url, titre, debut, fin, note, noir, haut, ytTitre, ytChaine })) };
+      items: its.map(({ url, pdf, page, titre, debut, fin, note, noir, haut, ytTitre, ytChaine }) => ({ url, pdf, page, titre, debut, fin, note, noir, haut, ytTitre, ytChaine })) };
     const a = document.createElement('a');
     a.href = R.lecteur + '#play=' + b64e(pack); a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
@@ -926,7 +1014,7 @@ function startClass(id, given) {
 }
 function drawCList() {
   $('cList').innerHTML = C.its.map((it, k) => {
-    const t = kindOf(it.url);
+    const t = kindIt(it);
     return `<button data-k="${k}" data-t="${t}" class="${k === C.i ? 'on' : ''}${k === prep ? ' prep' : ''}"><span class="num">${k + 1}</span>${t === 'yt' ? `<img class="th" src="${esc(thumb(it.url))}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(it.titre || 'Lien')}<small>${esc(extLabel(it) || KIND[t])}${it.noir ? ' · sans image' : ''}</small></span></button>`;
   }).join('');
 }
@@ -937,7 +1025,8 @@ function goItem(k) {
   else go();
 }
 function playing() { try { return yt.getPlayerState() === 1; } catch { return false; } }
-function isYT() { return C && C.its[C.i] && kindOf(C.its[C.i].url) === 'yt'; }
+function isYT() { return C && C.its[C.i] && kindIt(C.its[C.i]) === 'yt'; }
+function isPdf() { return !!(C && P && C.its[C.i] === P.it); }
 
 /* caches : rideau noir, bande du haut, coin du logo */
 function drawCovers() {
@@ -958,7 +1047,7 @@ function osd(t) {
 
 function showItem(k) {
   C.i = k;
-  const it = C.its[k], t = kindOf(it.url);
+  const it = C.its[k], t = kindIt(it);
   [...$('cList').children].forEach((b, j) => b.classList.toggle('on', j === k));
   $('cList').children[k]?.scrollIntoView({ block: 'nearest' });
   $('cNote').textContent = it.note || '';
@@ -972,9 +1061,18 @@ function showItem(k) {
   $('cNote').hidden = link;
   prep = -1; [...$('cList').children].forEach(b => b.classList.remove('prep'));
   drawCovers.last = '';
+  P = t === 'pdf' ? { it, key: it.pdf.key, page: Math.max(1, parseInt(it.page, 10) || 1), n: 0, zoom: 1, fitw: false, black: false, sy: 0, doc: null } : null;
+  $('pdfWrap').hidden = true; $('pdfMiss').hidden = true; $('cPdfCtl').hidden = t !== 'pdf'; pdfMain.last = '';
   if (link) drawDash();
-  if (link && t !== 'yt') { send({ c: 'frame', url: frameUrl(it.url) }); $('rState').textContent = KIND[t] + ' affichée'; }
-  if (t === 'yt') {
+  if (link && t !== 'yt' && t !== 'pdf') { send({ c: 'frame', url: frameUrl(it.url) }); $('rState').textContent = KIND[t] + ' affichée'; }
+  if (t === 'pdf') {
+    try { yt && ytReady && yt.pauseVideo(); } catch {}
+    $('ytWrap').hidden = true; $('cFrame').hidden = true; $('cFrame').removeAttribute('src');
+    $('cCtl').classList.add('web'); $('cOut').removeAttribute('href');
+    $('pdfWrap').hidden = link; $('pdfBlack').classList.remove('on');
+    if (link) send({ c: 'pdf', key: null });
+    pdfOpen();
+  } else if (t === 'yt') {
     $('cFrame').hidden = true; $('cFrame').removeAttribute('src');
     $('ytWrap').hidden = link;
     $('cCtl').classList.remove('web');
@@ -1121,6 +1219,7 @@ function volBy(d) {
   osd('🔊 ' + R.volume + ' %');
 }
 function toggleBlack() {
+  if (isPdf()) { pdfBlackT(); return; }
   if (!isYT()) return;
   if (!playing() && !fading && !shown) { shown = true; frozen = true; black = false; bump(); drawCovers(); osd('Image figée visible'); return; }
   if (frozen && !black) { black = true; drawCovers(); osd('Écran noir'); return; }
@@ -1149,7 +1248,7 @@ function setYtCtl(on) {
 function updTime() {
   if (!C) return;
   const it = C.its[C.i];
-  if (!it || kindOf(it.url) !== 'yt') return;
+  if (!it || kindIt(it) !== 'yt') return;
   let t = 0, d = 0;
   try { t = yt.getCurrentTime() || 0; d = yt.getDuration() || 0; } catch {}
   const txt = fmtT(t) + (d ? ' / ' + fmtT(d) : '');
@@ -1162,8 +1261,9 @@ function updTime() {
     if (prep < 0) {
       $('rMode').textContent = 'Sur l\'écran élèves : ' + vis;
       $('rBadge').textContent = playing() ? '▶ ' + fmtT(t) : '⏸ ' + fmtT(t);
-      const end = it.fin != null ? it.fin : d;
+      const end = it.fin != null ? it.fin : d, a0 = it.debut || 0;
       $('rCount').textContent = end && playing() ? 'encore ' + fmtT(Math.max(0, end - t)) : '';
+      $('pvBarI').style.width = end > a0 ? Math.max(0, Math.min(100, (t - a0) / (end - a0) * 100)) + '%' : '0';
     }
     pvSync();
   }
@@ -1221,6 +1321,7 @@ function quitClass() {
     try { yt && ytReady && yt.stopVideo(); } catch {}
     if (link) send({ c: 'blank' });
     $('cFrame').removeAttribute('src');
+    P = null; $('pdfWrap').hidden = true; $('pdfMiss').hidden = true;
     $('cls').hidden = true; document.body.style.overflow = ''; C = null;
     try { document.fullscreenElement && document.exitFullscreen(); } catch {}
     if (remote) { remote = false; history.replaceState(null, '', location.pathname); toast('Séance terminée. Vous pouvez fermer cet onglet.'); }
@@ -1252,6 +1353,15 @@ function doKey(key) {
     PageDown: () => goItem(C.i + 1), PageUp: () => goItem(C.i - 1),
     Enter: () => { if (prep >= 0) goItem(prep); }
   };
+  if (isPdf()) {
+    const pm = {
+      ArrowRight: () => pdfGo(1), ArrowLeft: () => pdfGo(-1), PageDown: () => pdfGo(1), PageUp: () => pdfGo(-1),
+      Home: () => pdfGo(1 - P.page), End: () => pdfGo((P.n || P.page) - P.page),
+      '+': () => pdfZoom(1.25), '=': () => pdfZoom(1.25), '-': () => pdfZoom(0.8), '_': () => pdfZoom(0.8),
+      '0': () => pdfZoom(0), w: pdfFitW, b: pdfBlackT, ArrowDown: () => pdfScrollBy(0.2), ArrowUp: () => pdfScrollBy(-0.2)
+    };
+    if (pm[k]) { pm[k](); return true; }
+  }
   if (/^[1-9]$/.test(k)) { goItem(+k - 1); return true; }
   if (map[k]) { map[k](); return true; }
   return false;
@@ -1259,6 +1369,11 @@ function doKey(key) {
 
 /* ---------- tableau de bord (écran professeur) ---------- */
 let pv = null, pvReady = false, pvWant = null, pvFollow = true;
+function pvOff() {
+  try { pv && pvReady && pv.pauseVideo(); } catch {}
+  $('pvBox').hidden = true; $('pvFrame').hidden = true; $('pvFrame').removeAttribute('src'); pvFollow = false;
+  $('pvKick').hidden = true; $('pvLed').hidden = true;
+}
 function pvCue(it, follow) {
   pvFollow = follow;
   const id = ytId(it.url);
@@ -1277,8 +1392,12 @@ function pvCue(it, follow) {
     } });
   }).catch(() => {});
 }
+let pvLag = 0;
 function pvSync() {
-  if (!pv || !pvReady || !pvFollow || !isYT()) return;
+  const led = $('pvLed'), kick = late => { $('pvKick').hidden = !late; $('pvBox').classList.toggle('kick', late); };
+  if (R.apercu === 'fixe' || !pvFollow || !isYT()) { led.hidden = true; kick(false); return; }
+  led.hidden = false;
+  if (!pv || !pvReady) { led.textContent = '○ aperçu en chargement'; led.classList.remove('ok'); return; }
   try {
     const pt = pv.getCurrentTime() || 0, ps = pv.getPlayerState();
     if (stu.st === 1) {
@@ -1288,28 +1407,55 @@ function pvSync() {
       if (ps === 1) pv.pauseVideo();
       if (Math.abs(pt - stu.t) > 0.6) pv.seekTo(stu.t, true);
     }
+    const ok = stu.st !== 1 || ps === 1;
+    pvLag = ok ? 0 : pvLag + 1;
+    led.textContent = ok ? '● aperçu synchronisé' : '○ aperçu en attente';
+    led.classList.toggle('ok', ok);
+    kick(pvLag >= 10);
   } catch {}
 }
 function drawDash() {
   if (!C || !link) return;
   const k = prep >= 0 ? prep : C.i, it = C.its[k]; if (!it) return;
-  const t = kindOf(it.url);
+  const t = kindIt(it);
   $('rMode').classList.toggle('prep', prep >= 0);
   if (prep >= 0) $('rMode').textContent = 'Aperçu sur votre écran seulement · les élèves voient toujours ' + (C.i + 1) + '. ' + (C.its[C.i].titre || '');
+  else if (t === 'pdf') $('rMode').textContent = 'Sur l\'écran élèves : PDF' + (P && P.black ? ' · écran noir' : '');
   else if (t !== 'yt') $('rMode').textContent = 'Sur l\'écran élèves : ' + KIND[t].toLowerCase();
   $('rName').textContent = (k + 1) + '. ' + (it.titre || 'Lien');
   $('rYt').textContent = '';
   if (t === 'yt') ytInfo(it).then(inf => { if (inf && (prep >= 0 ? prep : C.i) === k) $('rYt').textContent = 'YouTube : ' + inf.t + (inf.a ? ' · ' + inf.a : ''); });
-  else $('rYt').textContent = it.url;
+  else $('rYt').textContent = t === 'pdf' ? 'Fichier : ' + it.pdf.nom : it.url;
   $('rExt').textContent = extLabel(it); $('rCount').textContent = '';
   $('rNote').textContent = it.note || '';
   $('rThumb').src = thumb(it.url) || ''; $('rThumb').hidden = t !== 'yt';
   $('rBadge').textContent = prep >= 0 ? 'Aperçu' : '';
   $('rShow').hidden = prep < 0;
   $('rState').hidden = prep >= 0 || t !== 'yt';
-  pvCue(it, prep < 0);
+  $('rPrev').classList.toggle('pdf', t === 'pdf'); $('rPdf').hidden = t !== 'pdf';
+  $('pvBar').hidden = prep >= 0 || t !== 'yt';
+  if (t === 'pdf') pvOff();
+  else if (t === 'yt' && R.apercu === 'fixe') { pvOff(); }
+  else pvCue(it, prep < 0);
   const nx = C.its[C.i + 1];
-  $('rNext').innerHTML = nx && prep < 0 ? (ytId(nx.url) ? `<img src="${esc(thumb(nx.url))}" alt="">` : '') + `<span>Ensuite : <b>${esc((C.i + 2) + '. ' + (nx.titre || 'Lien'))}</b>${nx.note ? ' — ' + esc(nx.note) : ''}</span>` : '';
+  const nxt = nx && prep < 0 ? (ytId(nx.url) ? `<img src="${esc(thumb(nx.url))}" alt="">` : '') + `<span>Ensuite : <b>${esc((C.i + 2) + '. ' + (nx.titre || 'Lien'))}</b>${nx.note ? ' — ' + esc(nx.note) : ''}</span>` : '';
+  $('rNext').innerHTML = nxt;
+  if (t === 'pdf') dashPdf(it, k, nxt);
+}
+async function dashPdf(it, k, nxt) {
+  const mine = prep < 0 && P && P.it === it, page0 = mine ? P.page : Math.max(1, parseInt(it.page, 10) || 1);
+  let doc = null; try { doc = await pdfDoc(it.pdf.key); } catch {}
+  if (!C || (prep >= 0 ? prep : C.i) !== k) return;
+  if (!doc) { $('rExt').textContent = 'PDF absent de ce PC'; $('rPdf').hidden = true; return; }
+  const n = doc.numPages, page = Math.min(page0, n);
+  $('rExt').textContent = 'Page ' + page + ' / ' + n;
+  if (mine) $('rBadge').textContent = P.black ? 'Écran noir' : 'Page ' + page;
+  const box = $('rPrev');
+  drawPage(doc, page, $('rPdf'), box.clientWidth, box.clientHeight, 1);
+  if (mine && page < n) {
+    $('rNext').innerHTML = '<canvas id="rNextPdf"></canvas><span>Page suivante <kbd>→</kbd> : <b>' + (page + 1) + ' / ' + n + '</b></span>';
+    drawPage(doc, page + 1, $('rNextPdf'), 160, 110, 1);
+  } else if (mine && nxt) $('rNext').innerHTML = nxt.replace('Ensuite :', 'Dernière page. Ensuite <kbd>→</kbd> :');
 }
 function setPrep(k) {
   prep = k;
@@ -1370,7 +1516,8 @@ function bootEleves() {
   $('shield').addEventListener('click', e => { e.stopImmediatePropagation(); send({ c: 'key', key: ' ' }); }, true);
   $('fsAsk').addEventListener('click', () => { try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {} $('fsAsk').hidden = true; });
   document.addEventListener('fullscreenchange', () => { $('fsAsk').hidden = !!document.fullscreenElement; });
-  let p = null, ready = false, pend = [], fin = null, fadeS = 2, stopping = false, fI = null;
+  let p = null, ready = false, pend = [], fin = null, fadeS = 2, stopping = false, fI = null, SP = null, rzS;
+  addEventListener('resize', () => { clearTimeout(rzS); rzS = setTimeout(() => { const m = SP; if (m) pdfDoc(m.key).then(doc => { if (SP === m && doc) pdfMain(doc, m.page, m.zoom, m.sy, m.fitw, true); }).catch(() => {}); }, 150); });
   function sFade(to, ms, then) {
     clearInterval(fI);
     let from = 100; try { from = p.getVolume(); } catch {}
@@ -1394,7 +1541,7 @@ function bootEleves() {
   }
   bc.onmessage = ({ data: m }) => {
     if (m.c === 'cue') {
-      fin = m.fin; fadeS = m.fade; stopping = false;
+      fin = m.fin; fadeS = m.fade; stopping = false; SP = null; $('pdfWrap').hidden = true;
       $('cFrame').hidden = true; $('cFrame').removeAttribute('src'); $('ytWrap').hidden = false;
       if (!p) make(m.o); else run(() => p.cueVideoById(m.o));
     }
@@ -1408,8 +1555,15 @@ function bootEleves() {
     else if (m.c === 'seek') { stopping = false; run(() => p.seekTo(m.t, true)); }
     else if (m.c === 'vol') run(() => { clearInterval(fI); p.setVolume(m.v); });
     else if (m.c === 'covers') { $('curtain').classList.toggle('on', m.cu); $('mTop').classList.toggle('on', m.m); $('mLogo').classList.toggle('on', m.m); }
-    else if (m.c === 'frame') { run(() => p.pauseVideo()); $('ytWrap').hidden = true; $('cFrame').hidden = false; $('cFrame').src = m.url; }
-    else if (m.c === 'blank') { run(() => p.pauseVideo()); $('cFrame').hidden = true; $('cFrame').removeAttribute('src'); $('ytWrap').hidden = false; $('curtain').classList.add('on'); }
+    else if (m.c === 'pdf') {
+      if (p) run(() => p.pauseVideo());
+      $('ytWrap').hidden = true; $('cFrame').hidden = true; $('cFrame').removeAttribute('src'); $('pdfWrap').hidden = false;
+      $('pdfBlack').classList.toggle('on', !m.key || !!m.black);
+      SP = m.key ? m : null;
+      if (m.key) pdfDoc(m.key).then(doc => { if (SP === m && doc) pdfMain(doc, m.page, m.zoom, m.sy, m.fitw); }).catch(() => {});
+    }
+    else if (m.c === 'frame') { SP = null; $('pdfWrap').hidden = true; if (p) run(() => p.pauseVideo()); $('ytWrap').hidden = true; $('cFrame').hidden = false; $('cFrame').src = m.url; }
+    else if (m.c === 'blank') { SP = null; $('pdfWrap').hidden = true; if (p) run(() => p.pauseVideo()); $('cFrame').hidden = true; $('cFrame').removeAttribute('src'); $('ytWrap').hidden = false; $('curtain').classList.add('on'); }
     else if (m.c === 'ping') send({ c: 'hello' });
   };
   setInterval(() => {
@@ -1432,14 +1586,267 @@ function bootEleves() {
   send({ c: 'hello' });
 }
 // si le clavier part quand même dans le lecteur YouTube, on le rend à la page
-addEventListener('blur', () => setTimeout(() => { if (C && !ytCtl && document.activeElement?.tagName === 'IFRAME' && document.activeElement.closest('#ytWrap')) { document.activeElement.blur(); window.focus(); } }, 0));
+addEventListener('blur', () => setTimeout(() => { if (C && !ytCtl && document.activeElement?.tagName === 'IFRAME' && document.activeElement.closest('#ytWrap,#pvBox')) { document.activeElement.blur(); window.focus(); } }, 0));
 $('bClass').addEventListener('click', () => startClass(cur));
+
+/* ---------- PDF de l'ordinateur (gardés dans Firefox, jamais en ligne) ---------- */
+const pdbMem = new Map();
+function pdbOpen() {
+  if (pdbOpen.p) return pdbOpen.p;
+  return pdbOpen.p = new Promise(res => {
+    try {
+      const r = indexedDB.open('mes-seances-pdf', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('pdf');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    } catch { res(null); }
+  });
+}
+async function pdbGet(key) {
+  if (pdbMem.has(key)) return pdbMem.get(key);
+  const db = await pdbOpen(); if (!db) return null;
+  return new Promise(res => {
+    try { const q = db.transaction('pdf').objectStore('pdf').get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }
+    catch { res(null); }
+  });
+}
+async function pdbPut(key, rec) {
+  const db = await pdbOpen();
+  const mem = () => { pdbMem.set(key, rec); return false; };
+  if (!db) return mem();
+  return new Promise(res => {
+    try {
+      const tx = db.transaction('pdf', 'readwrite');
+      tx.objectStore('pdf').put(rec, key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = tx.onabort = () => res(mem());
+    } catch { res(mem()); }
+  });
+}
+const pdfDocs = {}, pdfUrls = {};
+function pdfForget(key) { delete pdfDocs[key]; if (pdfUrls[key]) { URL.revokeObjectURL(pdfUrls[key]); delete pdfUrls[key]; } }
+async function pdfUrl(key) {
+  if (pdfUrls[key]) return pdfUrls[key];
+  const r = await pdbGet(key);
+  return r ? pdfUrls[key] = URL.createObjectURL(r.blob) : null;
+}
+async function storePdf(key, file) {
+  const blob = new Blob([await file.arrayBuffer()], { type: 'application/pdf' });
+  pdfForget(key);
+  const ok = await pdbPut(key, { blob, nom: file.name, taille: file.size, ajoute: Date.now() });
+  if (!ok) toast('Firefox n\'a pas pu garder ce PDF sur ce PC : il restera disponible jusqu\'à la fermeture de la page.');
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+  return ok;
+}
+const isPdfFile = f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+async function addPdfs(files) {
+  const sid = cur; if (!sid || !S[sid]) return;
+  let n = 0, bad = 0;
+  for (const f of files) {
+    if (!isPdfFile(f)) { bad++; continue; }
+    const key = f.name + '|' + f.size;
+    await storePdf(key, f);
+    S[sid].items.push({ id: uid(), pdf: { key, nom: f.name, taille: f.size }, titre: f.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim() || 'PDF', page: 1, note: '' });
+    n++;
+  }
+  if (n) { S[sid].maj = Date.now(); persist(); if (cur === sid) renderEd(); renderList(); toast(n > 1 ? n + ' PDF ajoutés' : 'PDF ajouté'); }
+  if (bad) toast('Seuls les PDF peuvent être ajoutés. Un fichier Word ou LibreOffice : Fichier › Exporter au format PDF, puis ajoutez ce PDF.');
+}
+let findFor = null;
+function findPdf(key, then) { findFor = { key, then }; $('fPdfOne').click(); }
+$('fPdfOne').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  const ff = findFor; findFor = null;
+  if (!f || !ff) return;
+  if (!isPdfFile(f)) { toast('Ce fichier n\'est pas un PDF.'); return; }
+  await storePdf(ff.key, f);
+  const [nom, taille] = [ff.key.slice(0, ff.key.lastIndexOf('|')), +ff.key.slice(ff.key.lastIndexOf('|') + 1)];
+  toast(f.name === nom && f.size === taille ? 'PDF gardé sur ce PC ✓' : 'PDF gardé. Attention : ce n\'est pas exactement le même fichier que celui de la séance (« ' + nom + ' »).');
+  ff.then && ff.then();
+});
+$('bPdf').addEventListener('click', () => $('fPdf').click());
+$('fPdf').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; addPdfs(fs); });
+{
+  const z = document.querySelector('.add');
+  z.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); z.classList.add('drop'); } });
+  z.addEventListener('dragleave', () => z.classList.remove('drop'));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('drop'); addPdfs([...e.dataTransfer.files]); });
+  // un fichier lâché à côté ne doit pas remplacer la page
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', e => e.preventDefault());
+}
+async function refreshPdfSt() {
+  for (const el of $('items').querySelectorAll('[data-pst]')) {
+    const r = await pdbGet(el.dataset.pst);
+    el.innerHTML = r ? '✓ sur ce PC · <button data-a="voir">Voir</button>'
+      : '<span class="warn">absent de ce PC</span> · <button data-a="find">Choisir le fichier</button>';
+  }
+}
+
+/* lecteur PDF (PDF.js, licence Apache 2.0) : d'abord la copie du site, sinon un CDN */
+const PDFSRC = [...(location.protocol.startsWith('http') ? ['pdfjs/'] : []),
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/'];
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (loadPdfJs.p) return loadPdfJs.p;
+  return loadPdfJs.p = (async () => {
+    for (const base of PDFSRC) {
+      try {
+        await new Promise((res, rej) => { const s = document.createElement('script'); s.src = base + 'pdf.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); setTimeout(rej, 15000); });
+        if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(base + 'pdf.worker.min.js', location.href).href; return pdfjsLib; }
+      } catch {}
+    }
+    loadPdfJs.p = null;
+    throw new Error('pdfjs');
+  })();
+}
+function pdfDoc(key) {
+  if (pdfDocs[key]) return pdfDocs[key];
+  const pr = pdfDocs[key] = (async () => {
+    const rec = await pdbGet(key);
+    if (!rec) return null;
+    const lib = await loadPdfJs();
+    return lib.getDocument({ data: new Uint8Array(await rec.blob.arrayBuffer()), isEvalSupported: false }).promise;
+  })();
+  pr.then(d => { if (!d && pdfDocs[key] === pr) delete pdfDocs[key]; }, () => { if (pdfDocs[key] === pr) delete pdfDocs[key]; });
+  return pr;
+}
+// dessine une page dans une toile, à la taille de la boîte (zoom 1 = page entière, fitw = pleine largeur)
+async function drawPage(doc, n, cv, w, h, zoom, fitw) {
+  if (!cv || !w || !h) return false;
+  const tk = cv._tk = (cv._tk || 0) + 1;
+  try {
+    const page = await doc.getPage(n);
+    const v1 = page.getViewport({ scale: 1 });
+    const base = fitw ? w / v1.width : Math.min(w / v1.width, h / v1.height);
+    const dpr = Math.min(2, window.devicePixelRatio || 1), sc = base * (zoom || 1);
+    const vp = page.getViewport({ scale: sc * dpr });
+    const off = document.createElement('canvas');
+    off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
+    await page.render({ canvasContext: off.getContext('2d'), viewport: vp }).promise;
+    if (cv._tk !== tk) return false;
+    cv.width = off.width; cv.height = off.height;
+    cv.style.width = Math.floor(vp.width / dpr) + 'px'; cv.style.height = Math.floor(vp.height / dpr) + 'px';
+    cv.getContext('2d').drawImage(off, 0, 0);
+    return true;
+  } catch { return false; }
+}
+// la grande vue (écran unique, ou fenêtre Élèves)
+async function pdfMain(doc, page, zoom, sy, fitw, force) {
+  const sc = $('pdfScroll'), sig = [doc.fingerprints && doc.fingerprints[0], page, zoom, fitw, sc.clientWidth, sc.clientHeight].join('|');
+  if (force || sig !== pdfMain.last) {
+    if (!await drawPage(doc, page, $('pdfCv'), sc.clientWidth, sc.clientHeight, zoom, fitw)) return;
+    pdfMain.last = sig;
+    sc.scrollTop = (sy || 0) * Math.max(0, sc.scrollHeight - sc.clientHeight);
+    sc.scrollLeft = Math.max(0, (sc.scrollWidth - sc.clientWidth) / 2);
+  } else sc.scrollTo({ top: (sy || 0) * Math.max(0, sc.scrollHeight - sc.clientHeight), behavior: 'smooth' });
+  pdfMain.prog = Date.now();
+}
+async function pdfOpen() {
+  const p = P; if (!p) return;
+  drawPdfCtl();
+  let doc = null;
+  try { doc = await pdfDoc(p.key); }
+  catch { if (P === p) msg('Le lecteur de PDF ne s\'est pas chargé (pas d\'internet ?), ou ce fichier est abîmé.'); return; }
+  if (P !== p) return;
+  if (!doc) {
+    $('pdfMissT').textContent = 'Le PDF « ' + p.it.pdf.nom + ' » n\'est pas encore sur ce PC.';
+    $('pdfMiss').hidden = false;
+    return;
+  }
+  $('pdfMiss').hidden = true;
+  p.doc = doc; p.n = doc.numPages; p.page = Math.min(p.page, p.n);
+  pdfUrl(p.key).then(u => { if (P === p && u) $('cOut').href = u; });
+  pdfShow();
+}
+$('pdfFind').addEventListener('click', () => { const p = P; if (p) findPdf(p.key, () => { if (P === p) pdfOpen(); }); });
+function pdfShow() {
+  const p = P; if (!p || !p.doc) return;
+  drawPdfCtl();
+  $('pdfBlack').classList.toggle('on', p.black);
+  if (link) { send({ c: 'pdf', key: p.key, page: p.page, zoom: p.zoom, fitw: p.fitw, sy: p.sy, black: p.black }); if (prep < 0) drawDash(); }
+  else pdfMain(p.doc, p.page, p.zoom, p.sy, p.fitw);
+}
+function drawPdfCtl() {
+  const p = P; if (!p) return;
+  $('pPg').textContent = p.n ? 'Page ' + p.page + ' / ' + p.n : 'Page …';
+  $('pZl').textContent = Math.round(p.zoom * 100) + ' %';
+  $('pFitW').classList.toggle('on', p.fitw);
+  $('pBlack').classList.toggle('on', p.black);
+  $('pBlack').textContent = p.black ? '■ Écran noir (B)' : '□ Écran noir (B)';
+}
+function pdfGo(d) {
+  const p = P; if (!p) return;
+  if (!p.doc) { goItem(C.i + (d > 0 ? 1 : -1)); return; }
+  const np = p.page + d;
+  if (np < 1) { if (C.i > 0) goItem(C.i - 1); else osd('Première page'); return; }
+  if (np > p.n) { if (C.i < C.its.length - 1) goItem(C.i + 1); else osd('Dernière page'); return; }
+  if (np === p.page) return;
+  p.page = np; p.sy = 0; pdfShow(); osd('Page ' + np + ' / ' + p.n);
+}
+function pdfZoom(f) {
+  const p = P; if (!p || !p.doc) return;
+  if (!f) { p.zoom = 1; p.fitw = false; }
+  else p.zoom = Math.max(0.5, Math.min(4, Math.round(p.zoom * f * 100) / 100));
+  pdfShow(); osd(!f ? 'Page entière' : 'Zoom ' + Math.round(p.zoom * 100) + ' %');
+}
+function pdfFitW() { const p = P; if (!p || !p.doc) return; p.fitw = !p.fitw; p.zoom = 1; p.sy = 0; pdfShow(); osd(p.fitw ? 'Pleine largeur : ↑ ↓ pour faire défiler' : 'Page entière'); }
+function pdfScrollBy(d) { const p = P; if (!p || !p.doc) return; p.sy = Math.max(0, Math.min(1, p.sy + d)); pdfShow(); }
+function pdfBlackT() { const p = P; if (!p) return; p.black = !p.black; pdfShow(); osd(p.black ? 'Écran noir' : 'Page visible'); }
+$('pPrev').addEventListener('click', () => pdfGo(-1));
+$('pNext').addEventListener('click', () => pdfGo(1));
+$('pZm').addEventListener('click', () => pdfZoom(0.8));
+$('pZp').addEventListener('click', () => pdfZoom(1.25));
+$('pFitW').addEventListener('click', pdfFitW);
+$('pBlack').addEventListener('click', pdfBlackT);
+$('pFs').addEventListener('click', toggleFS);
+$('pdfScroll').addEventListener('scroll', () => {
+  const p = P, sc = $('pdfScroll'); if (!p || link || Date.now() - (pdfMain.prog || 0) < 700) return;
+  const room = sc.scrollHeight - sc.clientHeight; if (room > 0) p.sy = sc.scrollTop / room;
+}, { passive: true });
+let rzP;
+addEventListener('resize', () => { clearTimeout(rzP); rzP = setTimeout(() => { const p = P; if (ROLE !== 'prof' || !p || !p.doc) return; if (link) drawDash(); else pdfMain(p.doc, p.page, p.zoom, p.sy, p.fitw, true); }, 150); });
+
+/* paquet « Emporter mes PDF » : MSPDF1 + longueur (10 chiffres) + liste JSON + les fichiers à la suite */
+async function exportPdfPack() {
+  const keys = new Set();
+  Object.values(live()).forEach(s => s.items.forEach(it => it.pdf && keys.add(it.pdf.key)));
+  const recs = [];
+  for (const k of keys) { const r = await pdbGet(k); if (r) recs.push([k, r]); }
+  if (!recs.length) { toast(keys.size ? 'Les PDF de vos séances ne sont pas sur ce PC.' : 'Vos séances n\'ont pas encore de PDF.'); return; }
+  const head = new TextEncoder().encode(JSON.stringify(recs.map(([key, r]) => ({ key, nom: r.nom, taille: r.blob.size }))));
+  const blob = new Blob(['MSPDF1', String(head.length).padStart(10, '0'), head, ...recs.map(([, r]) => r.blob)], { type: 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'Mes-PDF.mspdf';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  const miss = keys.size - recs.length;
+  toast(recs.length + ' PDF dans « Mes-PDF.mspdf » (' + fmtSize(blob.size) + '). Sur l\'autre PC : Importer ce fichier.' + (miss ? ' ' + miss + ' PDF absent(s) de ce PC.' : ''));
+}
+document.querySelectorAll('.bPdfOut').forEach(b => b.addEventListener('click', exportPdfPack));
+async function importPdfPack(f) {
+  try {
+    const len = parseInt(await f.slice(6, 16).text(), 10);
+    const head = JSON.parse(await f.slice(16, 16 + len).text());
+    let off = 16 + len, n = 0;
+    for (const h of head) {
+      const part = f.slice(off, off + h.taille); off += h.taille;
+      pdfForget(h.key);
+      await pdbPut(h.key, { blob: new Blob([await part.arrayBuffer()], { type: 'application/pdf' }), nom: h.nom, taille: h.taille, ajoute: Date.now() });
+      n++;
+    }
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+    if (cur) refreshPdfSt();
+    toast(n + ' PDF gardé' + (n > 1 ? 's' : '') + ' sur ce PC ✓');
+  } catch { toast('Ce paquet de PDF est abîmé.'); }
+}
 
 /* ---------- réglages ---------- */
 function renderSet() {
   $('sCols').innerHTML = nivList().map(n => `<label><input type="color" data-n="${esc(n)}" value="${esc(colOf(n))}" aria-label="Couleur ${esc(n)}"><span>${esc(n)}</span></label>`).join('');
   $('sPause').innerHTML = [['noir', 'Écran noir'], ['fige', 'Image figée']].map(([v, t]) => `<button class="chip${(R.pauseDef || 'noir') === v ? ' on' : ''}" data-p="${v}">${t}</button>`).join('');
   $('sCache').innerHTML = [3, 4, 5, 6, 8].map(v => `<button class="chip${(+R.cacheSec || 4) === v ? ' on' : ''}" data-c="${v}">${v} s</button>`).join('');
+  $('sPv').innerHTML = [['anime', 'Animé, sans le son'], ['fixe', 'Image fixe']].map(([v, t]) => `<button class="chip${(R.apercu || 'anime') === v ? ' on' : ''}" data-v="${v}">${t}</button>`).join('');
   $('sFade').innerHTML = [0, 1, 2, 3, 5].map(v => `<button class="chip${+R.fondu === v ? ' on' : ''}" data-f="${v}">${v ? v + ' s' : 'aucun'}</button>`).join('');
 }
 $('bSet').addEventListener('click', () => { renderSet(); $('sLect').value = R.lecteur || ''; show('dSet'); });
@@ -1453,6 +1860,7 @@ $('sAddNiv').addEventListener('click', () => {
   if (!R.couleurs[n]) R.couleurs[n] = '#' + Math.floor(Math.random() * 0x999999 + 0x333333).toString(16).padStart(6, '0');
   $('sNewNiv').value = ''; saveR(); renderSet(); renderList();
 });
+$('sPv').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; R.apercu = b.dataset.v; saveR(); renderSet(); });
 $('sPause').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; R.pauseDef = b.dataset.p; saveR(); renderSet(); });
 $('sCache').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; R.cacheSec = +b.dataset.c; saveR(); renderSet(); });
 $('sFade').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; R.fondu = +b.dataset.f; saveR(); renderSet(); });
@@ -1487,6 +1895,7 @@ $('vOk').addEventListener('click', () => { dirty = false; setSync('Fichier enreg
 $('bImp').addEventListener('click', () => $('fImp').click());
 $('fImp').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (await f.slice(0, 6).text() === 'MSPDF1') { importPdfPack(f); return; }
   try {
     const t = await f.text();
     const m = t.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/);
