@@ -183,6 +183,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
     <button id="bSet">Réglages</button>
     <button id="bHelp">Aide</button>
     <button id="bImp">Importer</button>
+    <button id="bPub">⇪ Publier</button>
     <button id="bSave">💾 Enregistrer le fichier</button>
     <input type="file" id="fImp" accept=".html,.htm,.json" hidden>
   </div>
@@ -295,6 +296,8 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
         <li>Une barre jaune apparaît en haut : cliquez sur <b>Options</b>, puis <b>Autoriser les pop-ups</b>.</li>
         <li>Recommencez : tous les onglets s'ouvrent. Sinon, le même bouton ouvre l'onglet suivant à chaque clic.</li>
       </ol>
+      <h4>Retrouver vos séances sur un autre PC</h4>
+      <p class="hint">Chez vous, après vos modifications : « ⇪ Publier », puis glissez seances.json sur GitHub. En classe, ouvrez simplement l'adresse du site : vos séances y sont. « 💾 Enregistrer le fichier » garde une copie complète sur votre PC, en secours.</p>
       <h4>Les documents</h4>
       <p class="hint">Un fichier Word ou LibreOffice rangé sur votre PC ne peut pas s'ouvrir depuis cette page. Mettez-le en ligne (Drive, OneDrive, Nextcloud, ENT…) et collez son lien de partage.</p>
     </div>
@@ -352,6 +355,23 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
       <p class="hint" id="vMsg"></p>
     </div>
     <div class="bar"><button data-close>Fermer</button><a class="big" id="vOk" style="min-height:44px;font-size:17px" download="Mes-seances.html">Télécharger</a></div>
+  </div>
+</div>
+
+<div class="dlg" id="dPub" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="pT">
+    <div class="in">
+      <h3 id="pT">Publier vos séances pour la classe</h3>
+      <ol>
+        <li>Cliquez sur « Télécharger seances.json ». Le fichier arrive dans vos Téléchargements.</li>
+        <li>Ouvrez <a id="pUp" target="_blank" rel="noopener">la page d'envoi de votre dépôt GitHub ↗</a>.</li>
+        <li>Glissez-y <b>seances.json</b>, puis cliquez sur le bouton vert <b>Commit changes</b>.</li>
+      </ol>
+      <p class="hint">Une à deux minutes plus tard, l'adresse <b id="pSite"></b> affiche vos séances sur n'importe quel PC, sans rien importer. Si le PC de la salle montre encore l'ancienne version, rechargez la page (F5) quelques minutes plus tard.</p>
+      <p class="hint">Vos séances (titres, liens, notes) sont alors visibles par toute personne qui connaît cette adresse.</p>
+      <p class="hint" id="pMsg"></p>
+    </div>
+    <div class="bar"><button data-close>Fermer</button><a class="big" id="pOk" style="min-height:44px;font-size:17px" download="seances.json">Télécharger seances.json</a></div>
   </div>
 </div>
 
@@ -455,7 +475,7 @@ function loadLocal() {
   try { Object.assign(R, JSON.parse(localStorage.getItem(LSR) || '{}') || {}); } catch {}
 }
 function setSync(txt, warn) { const e = $('sync'); e.textContent = txt; e.classList.toggle('warn', !!warn); }
-function persist() { saveLocal(); dirty = true; setSync('Modifié · pensez à enregistrer', true); }
+function persist() { saveLocal(); dirty = true; setSync(location.protocol.startsWith('http') ? 'Modifié · pensez à publier' : 'Modifié · pensez à enregistrer', true); }
 function saveR() { saveLocal(); }
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 function live() { const o = {}; for (const id in S) if (!S[id].del) o[id] = S[id]; return o; }
@@ -1013,6 +1033,43 @@ function mergeAll(o, revive) {
   return n;
 }
 
+/* ---------- publier sur le site ---------- */
+function siteInfo() {
+  const u = location.protocol.startsWith('http') ? location.href : R.lecteur;
+  try {
+    const x = new URL(u), m = x.host.match(/^([\w-]+)\.github\.io$/);
+    if (!m) return null;
+    const repo = x.pathname.split('/').filter(Boolean)[0];
+    return { site: x.origin + '/' + (repo ? repo + '/' : ''), up: 'https://github.com/' + m[1] + '/' + (repo || m[1] + '.github.io') + '/upload/main' };
+  } catch { return null; }
+}
+let pubUrl = null;
+$('bPub').addEventListener('click', () => {
+  const si = siteInfo();
+  if (!si) { toast('Réglez d\'abord l\'adresse du lecteur en ligne (Réglages).'); return; }
+  if (pubUrl) URL.revokeObjectURL(pubUrl);
+  const json = JSON.stringify({ v: 2, publie: Date.now(), seances: S, reglages: { couleurs: R.couleurs, fondu: R.fondu } });
+  pubUrl = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  $('pOk').href = pubUrl; $('pUp').href = si.up; $('pSite').textContent = si.site;
+  const n = Object.keys(live()).length;
+  $('pMsg').textContent = n + ' séance' + (n > 1 ? 's' : '') + ' à publier.';
+  show('dPub');
+});
+$('pOk').addEventListener('click', () => { dirty = false; setSync('Publié · à envoyer sur GitHub'); });
+async function loadSite() {
+  if (!location.protocol.startsWith('http')) return;
+  try {
+    const r = await fetch('seances.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const o = await r.json();
+    const n = mergeAll(o);
+    saveLocal(); renderList(); if (cur) renderEd();
+    const d = o.publie ? new Date(o.publie) : null;
+    setSync(d ? 'Séances du ' + d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Séances chargées');
+    if (n) toast(n + ' séance' + (n > 1 ? 's mises à jour' : ' mise à jour') + ' depuis le site');
+  } catch {}
+}
+
 /* ---------- démarrage ---------- */
 loadLocal();
 Object.values(S).forEach(s => { s.items ||= []; });
@@ -1025,6 +1082,7 @@ saveLocal();
 applyView();
 renderList();
 setSync(Object.keys(live()).length ? 'Séances chargées' : 'Prêt');
+if (!location.hash.startsWith('#play=')) loadSite();
 if (location.hash.startsWith('#play=')) {
   try {
     const pk = b64d(location.hash.slice(6));
