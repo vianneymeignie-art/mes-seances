@@ -236,9 +236,22 @@ html.compact .pdfic{display:none}
 .kind button{min-height:28px;padding:0 8px;font-size:13px}
 .add.drop{border-color:var(--acc2);background:#00000008}
 #pdfWrap{position:absolute;inset:0;background:#000}
-#pdfScroll{position:absolute;inset:0;overflow:auto;display:grid;scrollbar-width:none}
-#pdfScroll::-webkit-scrollbar{display:none}
-#pdfCv{margin:auto;display:block;background:#fff}
+#pdfScroll{position:absolute;inset:0;overflow:hidden;cursor:crosshair;touch-action:none}
+html.eleves #pdfScroll{cursor:none}
+#pdfCv{position:absolute;left:0;top:0;display:block}
+.rsel{position:absolute;border:3px solid #ffd166;background:#ffd16633;pointer-events:none;z-index:5}
+#rHit{position:absolute;inset:0;z-index:1;cursor:crosshair;touch-action:none}
+#rFrame{position:absolute;border:3px solid #ffd166;box-shadow:0 0 0 9999px #0007;z-index:1;pointer-events:none}
+#rFrame[hidden],#rHit[hidden]{display:none}
+.zbox{max-width:min(1100px,96vw)}
+.zbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zbar b{font-size:18px;min-width:7em;text-align:center}
+.zstage{position:relative;height:min(64vh,760px);background:#2a2622;border-radius:10px;overflow:hidden}
+#zCv{position:absolute;left:0;top:0}
+#zHit{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+.zbx{position:absolute;border:3px solid #e0a400;background:#e0a40026}
+.zbx b{position:absolute;left:-3px;top:-3px;background:#e0a400;color:#1a1816;font-size:15px;padding:1px 8px;border-radius:0 0 6px 0}
+.zbx button{position:absolute;right:-3px;top:-3px;min-height:26px;min-width:26px;padding:0;background:#1a1816;color:#fff;border:0;border-radius:0 0 0 6px;font-size:14px;cursor:pointer}
 .pdfBlack{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}
 .pdfBlack.on{opacity:1}
 .pdfMiss{position:absolute;inset:0;z-index:8;background:#1d1a17;color:#f2efe9;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
@@ -254,7 +267,7 @@ html.compact .pdfic{display:none}
 .cls .ctlp .kh{font-size:13px;opacity:.75;flex:1 1 260px}
 .cls .ctlp .kh kbd{background:#2a2622;color:#fff;border-color:#ffffff40}
 .rprev.pdf{aspect-ratio:auto;align-self:stretch;min-height:180px;background:#2a2622}
-#rPdf{position:absolute;inset:0;margin:auto;background:#fff;max-width:100%;max-height:100%;width:auto!important;height:auto!important}
+#rPdf{position:absolute;left:0;top:0}
 .rnext kbd,.rinfo kbd{background:#2a2622;color:#fff;border-color:#ffffff40}
 .rnext canvas{background:#fff;border-radius:4px;flex:none}
 .pvbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:#ffffff30;z-index:2}
@@ -374,7 +387,7 @@ html.compact .pdfic{display:none}
         <div class="rinfo" id="rinfo" hidden>
           <div class="rmode" id="rMode"></div>
           <div class="rnow">
-            <div class="rprev" id="rPrev"><img id="rThumb" alt=""><div id="pvBox"><div id="pvHost"></div></div><iframe id="pvFrame" hidden referrerpolicy="strict-origin-when-cross-origin"></iframe><canvas id="rPdf" hidden></canvas><span class="rbadge" id="rBadge"></span><span class="pvled" id="pvLed" hidden></span><span class="pvkick" id="pvKick" hidden>▶ Cliquez ici pour animer l'aperçu</span><div class="pvbar" id="pvBar" hidden><i id="pvBarI"></i></div></div>
+            <div class="rprev" id="rPrev"><img id="rThumb" alt=""><div id="pvBox"><div id="pvHost"></div></div><iframe id="pvFrame" hidden referrerpolicy="strict-origin-when-cross-origin"></iframe><canvas id="rPdf" hidden></canvas><div id="rHit" hidden title="Tracez un rectangle : les élèves voient cette zone. Faites glisser le cadre jaune pour vous déplacer. Molette : zoom. Double-clic : page entière."></div><div id="rFrame" hidden></div><span class="rbadge" id="rBadge"></span><span class="pvled" id="pvLed" hidden></span><span class="pvkick" id="pvKick" hidden>▶ Cliquez ici pour animer l'aperçu</span><div class="pvbar" id="pvBar" hidden><i id="pvBarI"></i></div></div>
             <div class="rtxt">
               <h2 id="rName"></h2>
               <div class="ryt" id="rYt"></div>
@@ -405,10 +418,10 @@ html.compact .pdfic{display:none}
         <button id="cYt">⚙ Réglages YouTube</button>
       </div>
       <div class="ctl ctlp" id="cPdfCtl" hidden>
-        <button id="pPrev">◀ Page préc.</button><b id="pPg">Page …</b><button id="pNext">Page suiv. ▶</button>
-        <button id="pZm" aria-label="Zoom moins">−</button><span class="zl" id="pZl">100 %</span><button id="pZp" aria-label="Zoom plus">+</button>
+        <button id="pPrev">◀ Préc.</button><b id="pPg">Page …</b><button id="pNext">Suiv. ▶</button>
+        <button id="pZm" aria-label="Zoom moins">−</button><span class="zl" id="pZl">Page entière</span><button id="pZp" aria-label="Zoom plus">+</button>
         <button id="pFitW">↔ Pleine largeur (W)</button><button id="pBlack">□ Écran noir (B)</button><button id="pFs">⛶ Plein écran (F)</button>
-        <span class="kh"><kbd>←</kbd><kbd>→</kbd> page · <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>0</kbd> page entière · <kbd>↑</kbd><kbd>↓</kbd> faire défiler</span>
+        <span class="kh">Tracez un rectangle sur la page pour zoomer · molette : zoom · <kbd>Maj</kbd> + glisser, <kbd>↑</kbd><kbd>↓</kbd>, <kbd>Maj</kbd>+<kbd>←</kbd><kbd>→</kbd> : se déplacer · double-clic ou <kbd>0</kbd> : page entière</span>
       </div>
       <div class="keys" id="cKeysLine"><span><kbd>Espace</kbd> pause en fondu</span><span><kbd>F</kbd> plein écran</span><span><kbd>←</kbd><kbd>→</kbd> 5 s</span><span><kbd>J</kbd><kbd>L</kbd> 10 s</span><span><kbd>M</kbd> muet</span><span><kbd>↑</kbd><kbd>↓</kbd> volume</span><span><kbd>G</kbd> pause image figée</span><span><kbd>B</kbd> écran noir</span><span><kbd>H</kbd> bandeau auto / toujours / jamais</span><span><kbd>1</kbd>…<kbd>9</kbd> ressource</span><button id="cKeysHide" aria-label="Masquer le rappel des touches">✕</button></div>
       <div class="note" id="cNote"></div>
@@ -429,7 +442,8 @@ html.compact .pdfic{display:none}
         <li>Avant la lecture et à chaque pause, un rideau noir cache la vidéo (titres, suggestions). À la fin de l'extrait, le son baisse, le rideau tombe et la vidéo se met en pause.</li>
         <li><b>Deux écrans</b> (PC en mode « Étendre » : touches Windows + P) : « 🖥 Écran élèves » ouvre une fenêtre à placer sur le vidéoprojecteur. Elle ne montre que la vidéo, la page ou le noir. Vous pilotez tout depuis votre écran.</li>
         <li>Avec l'écran élèves, votre écran devient un tableau de bord : aperçu muet de la vidéo, votre note en grand, compte à rebours de l'extrait, ressource suivante. Un clic sur une ressource de la liste la prépare <b>chez vous seulement</b> ; <kbd>Entrée</kbd>, un double-clic ou « Montrer aux élèves » l'envoie au vidéoprojecteur. Les touches <kbd>1</kbd>…<kbd>9</kbd> envoient directement.</li>
-        <li><b>PDF</b> : <kbd>←</kbd> <kbd>→</kbd> ou <kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd> changent de page (après la dernière page : ressource suivante). <kbd>+</kbd> <kbd>−</kbd> : zoom · <kbd>W</kbd> : pleine largeur · <kbd>0</kbd> : page entière · <kbd>↑</kbd> <kbd>↓</kbd> : faire défiler · <kbd>B</kbd> : écran noir. Avec l'écran élèves, votre écran montre la page affichée et la suivante.</li>
+        <li><b>PDF</b> : <kbd>←</kbd> <kbd>→</kbd> ou <kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd> changent de page (après la dernière page : ressource suivante). Pour zoomer sur un endroit précis : tracez un rectangle à la souris sur la page (avec l'écran élèves : sur l'aperçu de votre écran, où un cadre jaune montre ce que voient les élèves ; faites-le glisser pour vous déplacer). Molette : zoom autour de la souris · <kbd>+</kbd> <kbd>−</kbd> : zoom · <kbd>↑</kbd> <kbd>↓</kbd> et <kbd>Maj</kbd> + <kbd>←</kbd> <kbd>→</kbd> : se déplacer · <kbd>W</kbd> : pleine largeur · double-clic ou <kbd>0</kbd> : page entière · <kbd>B</kbd> : écran noir.</li>
+        <li><b>Zones préparées</b> : dans la séance, « ✎ Zones à montrer » sous le PDF. Tracez les passages dans l'ordre ; en classe, <kbd>→</kbd> passe de zone en zone, puis à la page suivante.</li>
         <li>« ⚙ Réglages YouTube » donne accès à la barre de YouTube (sous-titres, qualité, vitesse). Refermez-la pour retrouver les raccourcis.</li>
         <li>Une page web reste blanche ou affiche un refus ? Certains sites interdisent d'être affichés dans une autre page : cliquez sur « Ouvrir dans un onglet ↗ ».</li>
       </ul>
@@ -452,6 +466,18 @@ html.compact .pdfic{display:none}
       <p class="hint">Un fichier Word ou LibreOffice : enregistrez-le d'abord en PDF (Fichier › Exporter au format PDF). Un document en ligne (Drive, OneDrive, ENT…) : collez son lien de partage.</p>
     </div>
     <div class="bar"><button class="go" data-close>J'ai compris</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dZones" hidden>
+  <div class="box zbox" role="dialog" aria-modal="true" aria-labelledby="zT">
+    <div class="in">
+      <h3 id="zT">Zones à montrer</h3>
+      <p class="hint">Tracez un rectangle autour de chaque passage, dans l'ordre où vous le montrerez. En classe, <kbd>→</kbd> (ou la télécommande) passe d'une zone à la suivante, puis à la page suivante. Une page sans zone est montrée entière.</p>
+      <div class="zbar"><button id="zPrev">◀ Page préc.</button><b id="zPg"></b><button id="zNext">Page suiv. ▶</button><span class="hint" id="zInfo"></span></div>
+      <div class="zstage" id="zStage"><canvas id="zCv"></canvas><div id="zHit"></div></div>
+    </div>
+    <div class="bar"><button class="ghost" id="zClear">Effacer les zones de cette page</button><button class="go" data-close>Terminé</button></div>
   </div>
 </div>
 
@@ -844,6 +870,7 @@ $('items').addEventListener('click', e => {
   const a = b.dataset.a;
   if (a === 'voir') { pdfUrl(arr[i].pdf.key).then(u => u ? window.open(u, '_blank') : toast('Ce PDF n\'est pas sur ce PC.')); return; }
   if (a === 'find') { findPdf(arr[i].pdf.key, () => refreshPdfSt()); return; }
+  if (a === 'zones') { openZones(arr[i]); return; }
   if (a === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
   if (a === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
   if (a === 'del') {
@@ -957,7 +984,7 @@ const ROLE = location.hash === '#eleves' ? 'eleves' : 'prof';
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('mes-seances-ecran') : null;
 const send = m => { try { bc && bc.postMessage(m); } catch {} };
 let link = false, stuWin = null, localYt = null, localReady = false;
-let stu = { t: 0, d: 0, st: -1, vol: 100 }, stuHold = 0;
+let stu = { t: 0, d: 0, st: -1, vol: 100 }, stuHold = 0, stuAR = 16 / 9;
 const hold = () => { stuHold = Date.now() + 600; };
 const proxy = {
   getPlayerState: () => stu.st, getCurrentTime: () => stu.t, getDuration: () => stu.d, getVolume: () => stu.vol,
@@ -992,7 +1019,7 @@ function startClass(id, given) {
   if (!given) { s.vu = Date.now(); saveLocal(); }
   if (!given && isFile && R.lecteur && its.some(it => ytId(it.url))) {
     const pack = { titre: s.titre, niveau: s.niveau, classe: s.classe, couleur: colOf(s.niveau), fondu: R.fondu,
-      items: its.map(({ url, pdf, page, titre, debut, fin, note, noir, haut, ytTitre, ytChaine }) => ({ url, pdf, page, titre, debut, fin, note, noir, haut, ytTitre, ytChaine })) };
+      items: its.map(({ url, pdf, page, zones, titre, debut, fin, note, noir, haut, ytTitre, ytChaine }) => ({ url, pdf, page, zones, titre, debut, fin, note, noir, haut, ytTitre, ytChaine })) };
     const a = document.createElement('a');
     a.href = R.lecteur + '#play=' + b64e(pack); a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
@@ -1061,7 +1088,7 @@ function showItem(k) {
   $('cNote').hidden = link;
   prep = -1; [...$('cList').children].forEach(b => b.classList.remove('prep'));
   drawCovers.last = '';
-  P = t === 'pdf' ? { it, key: it.pdf.key, page: Math.max(1, parseInt(it.page, 10) || 1), n: 0, zoom: 1, fitw: false, black: false, sy: 0, doc: null } : null;
+  P = t === 'pdf' ? { it, key: it.pdf.key, page: Math.max(1, parseInt(it.page, 10) || 1), n: 0, v: null, black: false, steps: [], si: 0, pw: 0, ph: 0, doc: null } : null;
   $('pdfWrap').hidden = true; $('pdfMiss').hidden = true; $('cPdfCtl').hidden = t !== 'pdf'; pdfMain.last = '';
   if (link) drawDash();
   if (link && t !== 'yt' && t !== 'pdf') { send({ c: 'frame', url: frameUrl(it.url) }); $('rState').textContent = KIND[t] + ' affichée'; }
@@ -1341,7 +1368,7 @@ addEventListener('keydown', e => {
   }
   if (!C || open || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.matches('input:not([type=range]),textarea,select')) return;
-  if (doKey(e.key)) e.preventDefault();
+  if (doKey((e.shiftKey && e.key.startsWith('Arrow') ? 'S-' : '') + e.key)) e.preventDefault();
 });
 function doKey(key) {
   if (!C) return false;
@@ -1356,12 +1383,14 @@ function doKey(key) {
   if (isPdf()) {
     const pm = {
       ArrowRight: () => pdfGo(1), ArrowLeft: () => pdfGo(-1), PageDown: () => pdfGo(1), PageUp: () => pdfGo(-1),
-      Home: () => pdfGo(1 - P.page), End: () => pdfGo((P.n || P.page) - P.page),
+      Home: () => pdfGoPage(1), End: () => pdfGoPage(P.n),
       '+': () => pdfZoom(1.25), '=': () => pdfZoom(1.25), '-': () => pdfZoom(0.8), '_': () => pdfZoom(0.8),
-      '0': () => pdfZoom(0), w: pdfFitW, b: pdfBlackT, ArrowDown: () => pdfScrollBy(0.2), ArrowUp: () => pdfScrollBy(-0.2)
+      '0': () => pdfZoom(0), w: pdfFitW, b: pdfBlackT, ArrowDown: () => pdfPan(0, 0.25), ArrowUp: () => pdfPan(0, -0.25),
+      'S-ArrowRight': () => pdfPan(0.25, 0), 'S-ArrowLeft': () => pdfPan(-0.25, 0)
     };
     if (pm[k]) { pm[k](); return true; }
   }
+  if (k.startsWith('S-')) return doKey(k.slice(2));
   if (/^[1-9]$/.test(k)) { goItem(+k - 1); return true; }
   if (map[k]) { map[k](); return true; }
   return false;
@@ -1433,6 +1462,7 @@ function drawDash() {
   $('rShow').hidden = prep < 0;
   $('rState').hidden = prep >= 0 || t !== 'yt';
   $('rPrev').classList.toggle('pdf', t === 'pdf'); $('rPdf').hidden = t !== 'pdf';
+  $('rHit').hidden = t !== 'pdf' || prep >= 0; $('rFrame').hidden = true;
   $('pvBar').hidden = prep >= 0 || t !== 'yt';
   if (t === 'pdf') pvOff();
   else if (t === 'yt' && R.apercu === 'fixe') { pvOff(); }
@@ -1446,16 +1476,18 @@ async function dashPdf(it, k, nxt) {
   const mine = prep < 0 && P && P.it === it, page0 = mine ? P.page : Math.max(1, parseInt(it.page, 10) || 1);
   let doc = null; try { doc = await pdfDoc(it.pdf.key); } catch {}
   if (!C || (prep >= 0 ? prep : C.i) !== k) return;
-  if (!doc) { $('rExt').textContent = 'PDF absent de ce PC'; $('rPdf').hidden = true; return; }
-  const n = doc.numPages, page = Math.min(page0, n);
-  $('rExt').textContent = 'Page ' + page + ' / ' + n;
+  if (!doc) { $('rExt').textContent = 'PDF absent de ce PC'; $('rPdf').hidden = true; $('rHit').hidden = true; return; }
+  const n = doc.numPages, page = Math.min(page0, n), s = mine && P.steps[P.si];
+  $('rExt').textContent = 'Page ' + page + ' / ' + n + (s && s.z ? ' · zone ' + s.z + '/' + s.nz : '');
   if (mine) $('rBadge').textContent = P.black ? 'Écran noir' : 'Page ' + page;
   const box = $('rPrev');
-  drawPage(doc, page, $('rPdf'), box.clientWidth, box.clientHeight, 1);
-  if (mine && page < n) {
-    $('rNext').innerHTML = '<canvas id="rNextPdf"></canvas><span>Page suivante <kbd>→</kbd> : <b>' + (page + 1) + ' / ' + n + '</b></span>';
-    drawPage(doc, page + 1, $('rNextPdf'), 160, 110, 1);
-  } else if (mine && nxt) $('rNext').innerHTML = nxt.replace('Ensuite :', 'Dernière page. Ensuite <kbd>→</kbd> :');
+  const g = await drawPage(doc, page, $('rPdf'), box.clientWidth, box.clientHeight, null);
+  if (g && mine && P.it === it) { P.pw = g.pw; P.ph = g.ph; drawFrame(); drawPdfCtl(); }
+  const ns = mine && P.steps[P.si + 1];
+  if (ns) {
+    $('rNext').innerHTML = '<canvas id="rNextPdf"></canvas><span>' + (ns.p === page ? 'Zone suivante' : 'Page suivante') + ' <kbd>→</kbd> : <b>page ' + ns.p + ' / ' + n + (ns.z ? ', zone ' + ns.z + '/' + ns.nz : '') + '</b></span>';
+    drawPage(doc, ns.p, $('rNextPdf'), 160, 110, ns.v, true);
+  } else if (mine && nxt) $('rNext').innerHTML = nxt.replace('Ensuite :', 'Fin du PDF. Ensuite <kbd>→</kbd> :');
 }
 function setPrep(k) {
   prep = k;
@@ -1492,6 +1524,7 @@ if (ROLE === 'prof' && bc) bc.onmessage = ({ data: m }) => {
   }
   else if (m.c === 'state' && link && Date.now() > stuHold) { stu.st = m.st; onState({ data: m.st }); }
   else if (m.c === 'key' && link) doKey(m.key);
+  else if (m.c === 'size' && m.w && m.h) { stuAR = m.w / m.h; if (P) { drawFrame(); drawPdfCtl(); } }
   else if (m.c === 'autostop' && link) { autoStopped = true; frozen = false; shown = false; stu.st = 2; stu.vol = 0; hold(); setPP(false); drawCovers(); }
 };
 $('cDual').addEventListener('click', () => {
@@ -1517,7 +1550,8 @@ function bootEleves() {
   $('fsAsk').addEventListener('click', () => { try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {} $('fsAsk').hidden = true; });
   document.addEventListener('fullscreenchange', () => { $('fsAsk').hidden = !!document.fullscreenElement; });
   let p = null, ready = false, pend = [], fin = null, fadeS = 2, stopping = false, fI = null, SP = null, rzS;
-  addEventListener('resize', () => { clearTimeout(rzS); rzS = setTimeout(() => { const m = SP; if (m) pdfDoc(m.key).then(doc => { if (SP === m && doc) pdfMain(doc, m.page, m.zoom, m.sy, m.fitw, true); }).catch(() => {}); }, 150); });
+  addEventListener('resize', () => { clearTimeout(rzS); rzS = setTimeout(() => { const m = SP; if (m) pdfDoc(m.key).then(doc => { if (SP === m && doc) pdfMain(doc, m.page, m.v, true); }).catch(() => {}); sendSize(); }, 150); });
+  const sendSize = () => send({ c: 'size', w: $('cView').clientWidth, h: $('cView').clientHeight });
   function sFade(to, ms, then) {
     clearInterval(fI);
     let from = 100; try { from = p.getVolume(); } catch {}
@@ -1560,11 +1594,11 @@ function bootEleves() {
       $('ytWrap').hidden = true; $('cFrame').hidden = true; $('cFrame').removeAttribute('src'); $('pdfWrap').hidden = false;
       $('pdfBlack').classList.toggle('on', !m.key || !!m.black);
       SP = m.key ? m : null;
-      if (m.key) pdfDoc(m.key).then(doc => { if (SP === m && doc) pdfMain(doc, m.page, m.zoom, m.sy, m.fitw); }).catch(() => {});
+      if (m.key) pdfDoc(m.key).then(doc => { if (SP === m && doc) pdfMain(doc, m.page, m.v); }).catch(() => {});
     }
     else if (m.c === 'frame') { SP = null; $('pdfWrap').hidden = true; if (p) run(() => p.pauseVideo()); $('ytWrap').hidden = true; $('cFrame').hidden = false; $('cFrame').src = m.url; }
     else if (m.c === 'blank') { SP = null; $('pdfWrap').hidden = true; if (p) run(() => p.pauseVideo()); $('cFrame').hidden = true; $('cFrame').removeAttribute('src'); $('ytWrap').hidden = false; $('curtain').classList.add('on'); }
-    else if (m.c === 'ping') send({ c: 'hello' });
+    else if (m.c === 'ping') { send({ c: 'hello' }); sendSize(); }
   };
   setInterval(() => {
     if (!p || !ready) return;
@@ -1580,10 +1614,10 @@ function bootEleves() {
   }, 200);
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'F11' || e.key === 'Escape') return;
-    e.preventDefault(); send({ c: 'key', key: e.key });
+    e.preventDefault(); send({ c: 'key', key: (e.shiftKey && e.key.startsWith('Arrow') ? 'S-' : '') + e.key });
   });
   addEventListener('beforeunload', () => send({ c: 'bye' }));
-  send({ c: 'hello' });
+  send({ c: 'hello' }); sendSize();
 }
 // si le clavier part quand même dans le lecteur YouTube, on le rend à la page
 addEventListener('blur', () => setTimeout(() => { if (C && !ytCtl && document.activeElement?.tagName === 'IFRAME' && document.activeElement.closest('#ytWrap,#pvBox')) { document.activeElement.blur(); window.focus(); } }, 0));
@@ -1678,7 +1712,8 @@ $('fPdf').addEventListener('change', e => { const fs = [...e.target.files]; e.ta
 async function refreshPdfSt() {
   for (const el of $('items').querySelectorAll('[data-pst]')) {
     const r = await pdbGet(el.dataset.pst);
-    el.innerHTML = r ? '✓ sur ce PC · <button data-a="voir">Voir</button>'
+    const it = S[cur] && S[cur].items.find(x => x.pdf && x.pdf.key === el.dataset.pst && el.closest('.it').dataset.id === x.id), nz = it && it.zones ? it.zones.length : 0;
+    el.innerHTML = r ? '✓ sur ce PC · <button data-a="voir">Voir</button> <button data-a="zones">✎ Zones à montrer' + (nz ? ' (' + nz + ')' : '') + '</button>'
       : '<span class="warn">absent de ce PC</span> · <button data-a="find">Choisir le fichier</button>';
   }
 }
@@ -1711,36 +1746,62 @@ function pdfDoc(key) {
   pr.then(d => { if (!d && pdfDocs[key] === pr) delete pdfDocs[key]; }, () => { if (pdfDocs[key] === pr) delete pdfDocs[key]; });
   return pr;
 }
-// dessine une page dans une toile, à la taille de la boîte (zoom 1 = page entière, fitw = pleine largeur)
-async function drawPage(doc, n, cv, w, h, zoom, fitw) {
-  if (!cv || !w || !h) return false;
+/* Une vue = un rectangle de la page, en fractions (x, y, w, h de 0 à 1) ; null = page entière.
+   drawPage dessine ce rectangle, centré et le plus grand possible, dans une toile de W × H.
+   Elle rend la place de la page entière dans la toile (ox, oy, sw, sh), pour traduire la souris. */
+async function drawPage(doc, n, cv, W, H, v, tight) {
+  if (!cv || !W || !H) return null;
+  W = Math.round(W); H = Math.round(H);
+  const sig = [doc.fingerprints && doc.fingerprints[0], n, W, H, JSON.stringify(v || null), !!tight].join('|');
+  if (cv._sig === sig && cv._geo) return cv._geo;
   const tk = cv._tk = (cv._tk || 0) + 1;
   try {
     const page = await doc.getPage(n);
-    const v1 = page.getViewport({ scale: 1 });
-    const base = fitw ? w / v1.width : Math.min(w / v1.width, h / v1.height);
-    const dpr = Math.min(2, window.devicePixelRatio || 1), sc = base * (zoom || 1);
-    const vp = page.getViewport({ scale: sc * dpr });
+    const v1 = page.getViewport({ scale: 1 }), pw = v1.width, ph = v1.height;
+    const r = v || { x: 0, y: 0, w: 1, h: 1 };
+    const s = Math.min(W / (r.w * pw), H / (r.h * ph));
+    let cw = W, ch = H, ox = W / 2 - (r.x + r.w / 2) * pw * s, oy = H / 2 - (r.y + r.h / 2) * ph * s;
+    if (tight && !v) { cw = Math.round(pw * s); ch = Math.round(ph * s); ox = 0; oy = 0; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     const off = document.createElement('canvas');
-    off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
-    await page.render({ canvasContext: off.getContext('2d'), viewport: vp }).promise;
-    if (cv._tk !== tk) return false;
+    off.width = Math.round(cw * dpr); off.height = Math.round(ch * dpr);
+    const ctx = off.getContext('2d');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, off.width, off.height);
+    ctx.fillStyle = '#fff'; ctx.fillRect(ox * dpr, oy * dpr, pw * s * dpr, ph * s * dpr);
+    const vp = page.getViewport({ scale: s * dpr, offsetX: ox * dpr, offsetY: oy * dpr });
+    await page.render({ canvasContext: ctx, viewport: vp, background: 'rgba(0,0,0,0)' }).promise;
+    if (cv._tk !== tk) return null;
     cv.width = off.width; cv.height = off.height;
-    cv.style.width = Math.floor(vp.width / dpr) + 'px'; cv.style.height = Math.floor(vp.height / dpr) + 'px';
+    cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
     cv.getContext('2d').drawImage(off, 0, 0);
-    return true;
-  } catch { return false; }
+    const geo = { ox, oy, sw: pw * s, sh: ph * s, pw, ph };
+    cv._sig = sig; cv._geo = geo;
+    return geo;
+  } catch { return null; }
 }
-// la grande vue (écran unique, ou fenêtre Élèves)
-async function pdfMain(doc, page, zoom, sy, fitw, force) {
-  const sc = $('pdfScroll'), sig = [doc.fingerprints && doc.fingerprints[0], page, zoom, fitw, sc.clientWidth, sc.clientHeight].join('|');
-  if (force || sig !== pdfMain.last) {
-    if (!await drawPage(doc, page, $('pdfCv'), sc.clientWidth, sc.clientHeight, zoom, fitw)) return;
-    pdfMain.last = sig;
-    sc.scrollTop = (sy || 0) * Math.max(0, sc.scrollHeight - sc.clientHeight);
-    sc.scrollLeft = Math.max(0, (sc.scrollWidth - sc.clientWidth) / 2);
-  } else sc.scrollTo({ top: (sy || 0) * Math.max(0, sc.scrollHeight - sc.clientHeight), behavior: 'smooth' });
-  pdfMain.prog = Date.now();
+// ce que voit l'écran (rapport largeur / hauteur AR) quand on demande la vue v
+function visOf(v, AR, pw, ph) {
+  const r = v || { x: 0, y: 0, w: 1, h: 1 }, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  let w = r.w, h = r.h;
+  if ((w * pw) / (h * ph) < AR) w = h * ph * AR / pw; else h = w * pw / (AR * ph);
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
+}
+const zoomOf = (v, AR, pw, ph) => v ? Math.min(AR / (v.w * pw), 1 / (v.h * ph)) / Math.min(AR / pw, 1 / ph) : 1;
+// la grande vue (écran unique, ou fenêtre Élèves) : le changement se fait d'un coup
+async function pdfMain(doc, page, v, force) {
+  const sc = $('pdfScroll'), cv = $('pdfCv');
+  if (force) cv._sig = '';
+  const g = await drawPage(doc, page, cv, sc.clientWidth, sc.clientHeight, v);
+  if (g) pdfMain.geo = g;
+}
+function buildSteps(it, n) {
+  const zs = (it.zones || []).filter(z => z.p >= 1 && z.p <= n), st = [];
+  for (let p = 1; p <= n; p++) {
+    const zz = zs.filter(z => z.p === p);
+    if (zz.length) zz.forEach((z, j) => st.push({ p, v: { x: z.x, y: z.y, w: z.w, h: z.h }, z: j + 1, nz: zz.length }));
+    else st.push({ p, v: null });
+  }
+  return st;
 }
 async function pdfOpen() {
   const p = P; if (!p) return;
@@ -1755,44 +1816,95 @@ async function pdfOpen() {
     return;
   }
   $('pdfMiss').hidden = true;
-  p.doc = doc; p.n = doc.numPages; p.page = Math.min(p.page, p.n);
+  p.doc = doc; p.n = doc.numPages;
+  p.steps = buildSteps(p.it, p.n);
+  p.si = Math.max(0, p.steps.findIndex(s => s.p >= Math.min(p.page, p.n)));
+  pdfStep();
   pdfUrl(p.key).then(u => { if (P === p && u) $('cOut').href = u; });
-  pdfShow();
 }
+function pdfStep() { const p = P, s = p.steps[p.si]; p.page = s.p; p.v = s.v ? { ...s.v } : null; pdfShow(); }
 $('pdfFind').addEventListener('click', () => { const p = P; if (p) findPdf(p.key, () => { if (P === p) pdfOpen(); }); });
-function pdfShow() {
+const curAR = () => { if (link) return stuAR; const sc = $('pdfScroll'); return sc.clientWidth && sc.clientHeight ? sc.clientWidth / sc.clientHeight : 16 / 9; };
+// light : même page, seule la vue change (zoom, déplacement) → pas de nouveau tableau de bord
+function pdfShow(light) {
   const p = P; if (!p || !p.doc) return;
   drawPdfCtl();
   $('pdfBlack').classList.toggle('on', p.black);
-  if (link) { send({ c: 'pdf', key: p.key, page: p.page, zoom: p.zoom, fitw: p.fitw, sy: p.sy, black: p.black }); if (prep < 0) drawDash(); }
-  else pdfMain(p.doc, p.page, p.zoom, p.sy, p.fitw);
+  if (link) {
+    send({ c: 'pdf', key: p.key, page: p.page, v: p.v, black: p.black });
+    if (prep >= 0) return;
+    if (light) { drawFrame(); $('rBadge').textContent = p.black ? 'Écran noir' : 'Page ' + p.page; $('rMode').textContent = 'Sur l\'écran élèves : PDF' + (p.black ? ' · écran noir' : ''); }
+    else drawDash();
+  }
+  else pdfMain(p.doc, p.page, p.v);
+}
+let pdfT = 0, pdfLate = null;
+function pdfShowSoon() {   // pendant un glisser : au plus une image tous les 90 ms
+  const now = Date.now();
+  if (now - pdfT > 90) { pdfT = now; pdfShow(true); return; }
+  clearTimeout(pdfLate); pdfLate = setTimeout(() => { pdfT = Date.now(); pdfShow(true); }, 90);
 }
 function drawPdfCtl() {
   const p = P; if (!p) return;
-  $('pPg').textContent = p.n ? 'Page ' + p.page + ' / ' + p.n : 'Page …';
-  $('pZl').textContent = Math.round(p.zoom * 100) + ' %';
-  $('pFitW').classList.toggle('on', p.fitw);
+  const s = p.steps && p.steps[p.si];
+  $('pPg').textContent = p.n ? 'Page ' + p.page + ' / ' + p.n + (s && s.z && s.p === p.page ? ' · zone ' + s.z + '/' + s.nz : '') : 'Page …';
+  const z = zoomOf(p.v, curAR(), p.pw || 595, p.ph || 842);
+  $('pZl').textContent = p.v ? '× ' + z.toFixed(1).replace('.', ',') : 'Page entière';
   $('pBlack').classList.toggle('on', p.black);
   $('pBlack').textContent = p.black ? '■ Écran noir (B)' : '□ Écran noir (B)';
 }
 function pdfGo(d) {
   const p = P; if (!p) return;
   if (!p.doc) { goItem(C.i + (d > 0 ? 1 : -1)); return; }
-  const np = p.page + d;
-  if (np < 1) { if (C.i > 0) goItem(C.i - 1); else osd('Première page'); return; }
-  if (np > p.n) { if (C.i < C.its.length - 1) goItem(C.i + 1); else osd('Dernière page'); return; }
-  if (np === p.page) return;
-  p.page = np; p.sy = 0; pdfShow(); osd('Page ' + np + ' / ' + p.n);
+  const ni = p.si + d;
+  if (ni < 0) { if (C.i > 0) goItem(C.i - 1); else osd('Début du PDF'); return; }
+  if (ni >= p.steps.length) { if (C.i < C.its.length - 1) goItem(C.i + 1); else osd('Fin du PDF'); return; }
+  p.si = ni; pdfStep();
+  const s = p.steps[ni];
+  osd('Page ' + s.p + ' / ' + p.n + (s.z ? ' · zone ' + s.z + '/' + s.nz : ''));
+}
+function pdfGoPage(page) { const p = P; if (!p || !p.doc) return; const i = p.steps.findIndex(s => s.p === page); if (i >= 0) { p.si = i; pdfStep(); osd('Page ' + page + ' / ' + p.n); } }
+// pose une nouvelle vue (null si on revient à la page entière ou presque)
+function setView(v, light) {
+  const p = P; if (!p || !p.doc) return;
+  if (v) {
+    const AR = curAR(), pw = p.pw || 595, ph = p.ph || 842;
+    v.w = Math.max(0.02, v.w); v.h = Math.max(0.02, v.h);
+    const z = zoomOf(v, AR, pw, ph);
+    if (z > 12) { const k = z / 12, cx = v.x + v.w / 2, cy = v.y + v.h / 2; v.w *= k; v.h *= k; v.x = cx - v.w / 2; v.y = cy - v.h / 2; }
+    if (zoomOf(v, AR, pw, ph) <= 1.03) v = null;
+    else {   // le centre reste sur la page
+      const cx = Math.max(0, Math.min(1, v.x + v.w / 2)), cy = Math.max(0, Math.min(1, v.y + v.h / 2));
+      v.x = cx - v.w / 2; v.y = cy - v.h / 2;
+    }
+  }
+  p.v = v;
+  if (light) pdfShowSoon(); else pdfShow(true);
+}
+function zoomAt(fx, fy, f) {   // f < 1 : on s'approche ; le point (fx, fy) ne bouge pas
+  const p = P; if (!p || !p.doc) return;
+  const b = visOf(p.v, curAR(), p.pw || 595, p.ph || 842);
+  setView({ x: fx - (fx - b.x) * f, y: fy - (fy - b.y) * f, w: b.w * f, h: b.h * f }, true);
 }
 function pdfZoom(f) {
   const p = P; if (!p || !p.doc) return;
-  if (!f) { p.zoom = 1; p.fitw = false; }
-  else p.zoom = Math.max(0.5, Math.min(4, Math.round(p.zoom * f * 100) / 100));
-  pdfShow(); osd(!f ? 'Page entière' : 'Zoom ' + Math.round(p.zoom * 100) + ' %');
+  if (!f) { setView(null); osd('Page entière'); return; }
+  const b = p.v || { x: 0, y: 0, w: 1, h: 1 };
+  zoomAt(b.x + b.w / 2, b.y + b.h / 2, 1 / f);
+  osd(p.v ? 'Zoom × ' + zoomOf(p.v, curAR(), p.pw || 595, p.ph || 842).toFixed(1).replace('.', ',') : 'Page entière');
 }
-function pdfFitW() { const p = P; if (!p || !p.doc) return; p.fitw = !p.fitw; p.zoom = 1; p.sy = 0; pdfShow(); osd(p.fitw ? 'Pleine largeur : ↑ ↓ pour faire défiler' : 'Page entière'); }
-function pdfScrollBy(d) { const p = P; if (!p || !p.doc) return; p.sy = Math.max(0, Math.min(1, p.sy + d)); pdfShow(); }
-function pdfBlackT() { const p = P; if (!p) return; p.black = !p.black; pdfShow(); osd(p.black ? 'Écran noir' : 'Page visible'); }
+function pdfFitW() {
+  const p = P; if (!p || !p.doc) return;
+  const AR = curAR(), pw = p.pw || 595, ph = p.ph || 842;
+  setView({ x: 0, y: 0, w: 1, h: Math.min(1, pw / (AR * ph)) });
+  osd(P.v ? 'Pleine largeur : ↑ ↓ pour descendre' : 'Page entière');
+}
+function pdfPan(dx, dy) {   // en part de ce qu'on voit
+  const p = P; if (!p || !p.doc || !p.v) return;
+  const b = visOf(p.v, curAR(), p.pw || 595, p.ph || 842);
+  setView({ ...p.v, x: p.v.x + dx * b.w, y: p.v.y + dy * b.h });
+}
+function pdfBlackT() { const p = P; if (!p) return; p.black = !p.black; pdfShow(true); osd(p.black ? 'Écran noir' : 'Page visible'); }
 $('pPrev').addEventListener('click', () => pdfGo(-1));
 $('pNext').addEventListener('click', () => pdfGo(1));
 $('pZm').addEventListener('click', () => pdfZoom(0.8));
@@ -1800,12 +1912,115 @@ $('pZp').addEventListener('click', () => pdfZoom(1.25));
 $('pFitW').addEventListener('click', pdfFitW);
 $('pBlack').addEventListener('click', pdfBlackT);
 $('pFs').addEventListener('click', toggleFS);
-$('pdfScroll').addEventListener('scroll', () => {
-  const p = P, sc = $('pdfScroll'); if (!p || link || Date.now() - (pdfMain.prog || 0) < 700) return;
-  const room = sc.scrollHeight - sc.clientHeight; if (room > 0) p.sy = sc.scrollTop / room;
-}, { passive: true });
+
+/* tracer un rectangle (ou déplacer) à la souris sur une page dessinée */
+function rectDrag(hit, geo, o) {
+  hit.addEventListener('pointerdown', e => {
+    if (e.button > 1) return;
+    const g = geo(); if (!g) return;
+    e.preventDefault();
+    const b = hit.getBoundingClientRect(), fx = x => (x - b.left - g.ox) / g.sw, fy = y => (y - b.top - g.oy) / g.sh;
+    const x0 = e.clientX, y0 = e.clientY, pan = o.isPan ? o.isPan(e, fx(x0), fy(y0)) : false;
+    let box = null, lx = x0, ly = y0;
+    try { hit.setPointerCapture(e.pointerId); } catch {}
+    const mv = ev => {
+      if (pan) { o.onPan((ev.clientX - lx) / g.sw, (ev.clientY - ly) / g.sh); lx = ev.clientX; ly = ev.clientY; return; }
+      if (!box) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return; box = document.createElement('div'); box.className = 'rsel'; hit.appendChild(box); }
+      box.style.cssText = `left:${Math.min(x0, ev.clientX) - b.left}px;top:${Math.min(y0, ev.clientY) - b.top}px;width:${Math.abs(ev.clientX - x0)}px;height:${Math.abs(ev.clientY - y0)}px`;
+    };
+    const up = ev => {
+      hit.removeEventListener('pointermove', mv); hit.removeEventListener('pointerup', up); hit.removeEventListener('pointercancel', up);
+      if (box) {
+        box.remove();
+        const a = fx(Math.min(x0, ev.clientX)), c = fx(Math.max(x0, ev.clientX)), t = fy(Math.min(y0, ev.clientY)), d = fy(Math.max(y0, ev.clientY));
+        const r = { x: Math.max(0, a), y: Math.max(0, t) }; r.w = Math.min(1, c) - r.x; r.h = Math.min(1, d) - r.y;
+        if (r.w > 0.01 && r.h > 0.01) o.onRect(r);
+      } else if (pan && o.onPanEnd) o.onPanEnd();
+      else if (!pan && o.onClick) o.onClick(fx(x0), fy(y0), ev);
+    };
+    hit.addEventListener('pointermove', mv); hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
+  });
+}
+const wheelZoom = (hit, geo) => hit.addEventListener('wheel', e => {
+  const g = geo(); if (!g || !P || !P.doc) return;
+  e.preventDefault();
+  const b = hit.getBoundingClientRect();
+  zoomAt((e.clientX - b.left - g.ox) / g.sw, (e.clientY - b.top - g.oy) / g.sh, e.deltaY < 0 ? 0.8 : 1.25);
+}, { passive: false });
+// écran unique : on trace sur la page ; Maj + glisser déplace la page
+rectDrag($('pdfScroll'), () => P && P.doc && !link ? pdfMain.geo : null, {
+  isPan: e => e.shiftKey || e.ctrlKey || e.button === 1,
+  onPan: (dx, dy) => { if (P.v) setView({ ...P.v, x: P.v.x - dx, y: P.v.y - dy }, true); },
+  onPanEnd: () => pdfShow(true),
+  onRect: r => { setView(r); osd('Zoom sur la zone · double-clic : page entière'); }
+});
+wheelZoom($('pdfScroll'), () => P && P.doc && !link ? pdfMain.geo : null);
+$('pdfScroll').addEventListener('dblclick', () => { if (P && !link) pdfZoom(0); });
+// tableau de bord : on trace sur l'aperçu ; le cadre jaune se fait glisser
+const dashGeo = () => P && P.doc && link && prep < 0 && !$('rPdf').hidden ? $('rPdf')._geo : null;
+function inFrame(fx, fy) {
+  const p = P; if (!p || !p.v) return false;
+  const b = visOf(p.v, stuAR, p.pw || 595, p.ph || 842);
+  return fx >= b.x && fx <= b.x + b.w && fy >= b.y && fy <= b.y + b.h;
+}
+rectDrag($('rHit'), dashGeo, {
+  isPan: (e, fx, fy) => e.shiftKey || e.button === 1 || inFrame(fx, fy),
+  onPan: (dx, dy) => { if (P.v) { setView({ ...P.v, x: P.v.x + dx, y: P.v.y + dy }, true); drawFrame(); } },
+  onPanEnd: () => pdfShow(true),
+  onRect: r => { setView(r); drawFrame(); }
+});
+wheelZoom($('rHit'), dashGeo);
+$('rHit').addEventListener('dblclick', () => { if (P) { pdfZoom(0); drawFrame(); } });
+function drawFrame() {
+  const f = $('rFrame'), p = P, g = dashGeo();
+  if (!p || !p.v || !g) { f.hidden = true; return; }
+  const b = visOf(p.v, stuAR, p.pw || 595, p.ph || 842);
+  f.hidden = false;
+  f.style.cssText = `left:${g.ox + b.x * g.sw}px;top:${g.oy + b.y * g.sh}px;width:${b.w * g.sw}px;height:${b.h * g.sh}px`;
+}
 let rzP;
-addEventListener('resize', () => { clearTimeout(rzP); rzP = setTimeout(() => { const p = P; if (ROLE !== 'prof' || !p || !p.doc) return; if (link) drawDash(); else pdfMain(p.doc, p.page, p.zoom, p.sy, p.fitw, true); }, 150); });
+addEventListener('resize', () => { clearTimeout(rzP); rzP = setTimeout(() => { const p = P; if (ROLE !== 'prof' || !p || !p.doc) return; if (link) drawDash(); else pdfMain(p.doc, p.page, p.v, true); }, 150); });
+
+/* zones préparées dans l'éditeur */
+let ZE = null;   // { it, doc, page, n }
+async function openZones(it) {
+  let doc = null; try { doc = await pdfDoc(it.pdf.key); } catch {}
+  if (!doc) { toast('Ce PDF n\'est pas sur ce PC : choisissez d\'abord le fichier.'); return; }
+  ZE = { it, doc, n: doc.numPages, page: Math.min(doc.numPages, Math.max(1, parseInt(it.page, 10) || 1)) };
+  $('zT').textContent = 'Zones à montrer · ' + (it.titre || it.pdf.nom);
+  show('dZones');
+  drawZones();
+}
+async function drawZones() {
+  const z = ZE; if (!z) return;
+  $('zPg').textContent = 'Page ' + z.page + ' / ' + z.n;
+  $('zPrev').disabled = z.page <= 1; $('zNext').disabled = z.page >= z.n;
+  const st = $('zStage'), g = await drawPage(z.doc, z.page, $('zCv'), st.clientWidth, st.clientHeight, null);
+  if (!g || ZE !== z) return;
+  z.geo = g;
+  const zs = (z.it.zones || []).filter(q => q.p === z.page);
+  $('zHit').innerHTML = zs.map((q, j) => `<div class="zbx" style="left:${g.ox + q.x * g.sw}px;top:${g.oy + q.y * g.sh}px;width:${q.w * g.sw}px;height:${q.h * g.sh}px"><b>${j + 1}</b><button data-zdel="${(z.it.zones || []).indexOf(q)}" aria-label="Retirer la zone ${j + 1}">✕</button></div>`).join('');
+  const tot = (z.it.zones || []).length;
+  $('zInfo').textContent = zs.length ? zs.length + ' zone' + (zs.length > 1 ? 's' : '') + ' sur cette page · ' + tot + ' en tout' : tot ? 'Aucune zone sur cette page (' + tot + ' en tout) : elle sera montrée entière.' : 'Aucune zone : chaque page sera montrée entière.';
+}
+function zonesChanged() {
+  const z = ZE; if (!z) return;
+  z.it.zones.sort((a, b) => a.p - b.p);
+  if (cur && S[cur]) touch();
+  drawZones(); refreshPdfSt();
+}
+rectDrag($('zHit'), () => ZE && ZE.geo, {
+  onRect: r => { const z = ZE; (z.it.zones ||= []).push({ p: z.page, x: +r.x.toFixed(4), y: +r.y.toFixed(4), w: +r.w.toFixed(4), h: +r.h.toFixed(4) }); zonesChanged(); }
+});
+$('zHit').addEventListener('pointerdown', e => { const b = e.target.closest('[data-zdel]'); if (b) { e.stopImmediatePropagation(); ZE.it.zones.splice(+b.dataset.zdel, 1); zonesChanged(); } }, true);
+$('zPrev').addEventListener('click', () => { if (ZE && ZE.page > 1) { ZE.page--; drawZones(); } });
+$('zNext').addEventListener('click', () => { if (ZE && ZE.page < ZE.n) { ZE.page++; drawZones(); } });
+$('zClear').addEventListener('click', () => { const z = ZE; if (!z || !z.it.zones) return; z.it.zones = z.it.zones.filter(q => q.p !== z.page); zonesChanged(); });
+$('dZones').addEventListener('keydown', e => {
+  if (!ZE) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); e.stopPropagation(); $('zNext').click(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); e.stopPropagation(); $('zPrev').click(); }
+});
 
 /* paquet « Emporter mes PDF » : MSPDF1 + longueur (10 chiffres) + liste JSON + les fichiers à la suite */
 async function exportPdfPack() {
