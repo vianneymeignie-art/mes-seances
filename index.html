@@ -945,14 +945,15 @@ function cueYT(it) {
   ytQueue = it;
   if (yt || link) return;
   loadYT().then(() => {
+    if (link || localYt) return;
     const vars = { start, rel: 0, playsinline: 1, controls: 1, fs: 0, iv_load_policy: 3, disablekb: 1 };
     if (!isFile) vars.origin = location.origin;
-    yt = localYt = new YT.Player('ytHost', {
+    localYt = new YT.Player('ytHost', {
       videoId: id, playerVars: vars,
       events: {
         onReady: () => {
           localReady = true; if (link) return;
-          ytReady = true;
+          yt = localYt; ytReady = true;
           try { yt.setVolume(R.volume); } catch {}
           const q = ytQueue; ytQueue = null;
           if (q && ytId(q.url) !== id) yt.cueVideoById({ videoId: ytId(q.url), startSeconds: q.debut || 0 });
