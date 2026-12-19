@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes séances en un clic</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#e7e4df;--panel:#fff;--ink:#1a1816;--mute:#5f5a53;--line:#d3cec6;--acc:#c8371e;--acc2:#a82c16;--soft:#f4f1ec;
+--yt:#c8371e;--web:#2f5d8a;--doc:#7a5a12;--lv:#6b6560;--z:1}
+*{box-sizing:border-box;min-width:0}
+html{zoom:var(--z)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 14px;min-height:44px;font-weight:500}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.go:hover{background:var(--acc2);border-color:var(--acc2)}
+.ghost{background:transparent;border-color:transparent}
+.ghost:hover{background:var(--soft);border-color:var(--line)}
+input,textarea,select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:16px;width:100%}
+select{min-height:44px}
+a{color:inherit}
+[hidden]{display:none!important}
+
+header{background:var(--ink);color:var(--bg)}
+.top{max-width:1400px;margin:auto;padding:16px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top h1{margin:0 auto 0 0;font-size:clamp(24px,3.4vw,34px);line-height:1.05;font-weight:800;padding-right:10px}
+.top button{background:transparent;color:var(--bg);border-color:#ffffff40;padding:0 12px}
+.top button:hover{border-color:var(--bg)}
+.top .on{background:#ffffff22}
+.sync{font-size:14px;padding:6px 10px;border-radius:999px;background:#ffffff1c}
+.sync.warn{background:var(--acc);color:#fff}
+
+main{max-width:1400px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+
+/* liste et filtres */
+.side{display:grid;gap:10px}
+.filters{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c,#999)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.frow label{font-size:13px;color:var(--mute)}
+.frow select{min-height:38px;padding:6px 8px;font-size:15px}
+.list{display:grid;gap:8px}
+.grp{font-size:14px;font-weight:700;color:var(--mute);margin:8px 2px 0;display:flex;align-items:center;gap:8px}
+.grp i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c,var(--lv));border-radius:10px;padding:10px 10px 10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;cursor:pointer}
+.card:hover{border-color:var(--ink);border-left-color:var(--c,var(--lv))}
+.card.on{box-shadow:0 0 0 2px var(--c,var(--lv))}
+.card b{font-size:17px;line-height:1.25}
+.card .meta{font-size:13px;color:var(--mute);grid-column:1}
+.card .play{grid-row:1/3;grid-column:2;background:var(--c,var(--lv));border-color:transparent;color:#fff;font-weight:700;padding:0 12px}
+.tag{display:inline-block;padding:0 7px;border-radius:5px;background:var(--c,var(--lv));color:#fff;font-weight:700;font-size:12px;margin-right:4px}
+.empty{color:var(--mute);font-size:15px;padding:12px 2px}
+
+/* édition */
+.ed{background:var(--panel);border:1px solid var(--line);border-top:8px solid var(--lv);border-radius:12px;padding:20px;display:grid;gap:16px}
+.ed .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,120px) minmax(0,200px) minmax(0,170px);gap:10px}
+@media(max-width:1100px){.ed .head{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ed .head > :first-child{grid-column:1/-1}}
+.ed .ttl{font-size:22px;font-weight:700;padding:8px 11px}
+label.l{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.actions .big1{font-size:18px;padding:0 22px;min-height:52px;background:var(--lv);border-color:var(--lv);color:#fff;font-weight:700}
+.actions .sp{flex:1}
+.items{display:grid;gap:10px}
+.it{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;background:var(--soft)}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;flex:none}
+[data-t=yt] > .num,[data-t=yt] .num{background:var(--yt)}[data-t=web] .num{background:var(--web)}[data-t=doc] .num{background:var(--doc)}
+.it .body{display:grid;gap:8px}
+.it .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.it .f3{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.it .f3 > div{flex:0 1 110px}
+.it .f3 > div.nt{flex:1 1 220px}
+.it .tools{display:flex;flex-direction:column;gap:4px}
+.it .tools button{min-height:34px;min-width:40px;padding:0 8px}
+@media(max-width:600px){.it{grid-template-columns:36px minmax(0,1fr)}.num{width:36px;height:36px;font-size:16px}.it .tools{grid-column:1/-1;flex-direction:row}.it .f2{grid-template-columns:minmax(0,1fr)}}
+.kind{font-size:13px;color:var(--mute)}
+.kind a{color:var(--acc2)}
+.bad{border-color:var(--acc)!important}
+.add{border:2px dashed var(--line);border-radius:10px;padding:14px;display:grid;gap:8px}
+.add .row{display:flex;gap:8px;flex-wrap:wrap}
+.add .row input{flex:1 1 260px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+
+/* compact */
+html.compact main{padding:12px;gap:12px}
+html.compact .ed{padding:12px;gap:10px}
+html.compact .it{padding:6px 8px;gap:6px;grid-template-columns:32px minmax(0,1fr) auto}
+html.compact .num{width:30px;height:30px;font-size:14px}
+html.compact .it .kind,html.compact label.l{display:none}
+html.compact .it .body{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;display:grid;gap:6px}
+html.compact .it .f2{display:contents}
+html.compact .it .f3{flex-wrap:nowrap}
+html.compact .it .f3 > div{flex:0 0 70px}
+html.compact .it .f3 > div.nt{display:none}
+html.compact .it .tools{flex-direction:row}
+html.compact input{padding:5px 8px}
+html.compact .card{padding:6px 8px 6px 10px}
+html.compact .card b{font-size:15px}
+html.compact .card .play{min-height:36px}
+html.compact .list{gap:5px}
+html.compact .welcome .steps{display:none}
+
+.welcome{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px;display:grid;gap:18px}
+.welcome h2{margin:0;font-size:28px;line-height:1.1}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.steps div{background:var(--soft);border-radius:10px;padding:14px}
+.steps b{display:block;font-size:30px;color:var(--acc);line-height:1}
+
+/* fenêtres */
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:50}
+.box{background:var(--panel);color:var(--ink);border-radius:14px;max-width:660px;width:100%;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.box .in{padding:22px;overflow:auto;display:grid;gap:12px}
+.box h3{margin:0;font-size:24px;line-height:1.15}
+.box h4{margin:8px 0 0;font-size:18px}
+.box .bar{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.box ol,.box ul{margin:0;padding-left:22px;display:grid;gap:6px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:var(--acc);color:#fff;font-weight:700;font-size:20px;border-radius:10px;min-height:60px;padding:8px 16px;text-align:center}
+.big:hover{background:var(--acc2)}
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cols label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.cols input[type=color]{width:44px;height:34px;padding:2px;border-radius:6px;flex:none}
+.cols input[type=text]{padding:5px 8px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font:600 13px system-ui;background:var(--soft)}
+
+/* mode Classe */
+.cls{position:fixed;inset:0;background:#141210;color:#f2efe9;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.cls .ch{background:var(--lv);color:#fff;display:flex;gap:10px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.cls .ch b{font-size:20px;margin-right:auto}
+.cls .ch small{font-weight:400;opacity:.85}
+.cls button{background:transparent;color:inherit;border-color:#ffffff55}
+.cls button:hover{border-color:#fff}
+.cls .cb{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);min-height:0}
+@media(max-width:760px){.cls .cb{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.cls .rl{flex-direction:row!important;overflow-x:auto;max-height:none!important}.cls .rl button{flex:0 0 220px}}
+.cls .rl{display:flex;flex-direction:column;gap:6px;padding:12px;overflow:auto;border-right:1px solid #ffffff1a}
+.cls .rl button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;min-height:56px;border-color:#ffffff22}
+.cls .rl button.on{background:#ffffff1f;border-color:#fff}
+.cls .rl button .num{width:34px;height:34px;font-size:15px}
+.cls .rl span{display:grid;line-height:1.2}
+.cls .rl small{opacity:.7;font-size:13px}
+.cls .stage{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;padding:12px;gap:10px}
+.cls .view{position:relative;min-height:0;display:grid;place-items:center;background:#000;border-radius:10px;overflow:hidden}
+.cls .view iframe{border:0;width:100%;height:100%;background:#fff}
+#ytWrap{width:100%;height:100%;display:grid;place-items:center}
+#ytWrap iframe,#ytHost{width:100%;height:100%;background:#000}
+.cls .msg{position:absolute;inset:auto 10px 10px 10px;background:#000c;padding:10px 14px;border-radius:8px;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cls .msg a{color:#fff;font-weight:700}
+.cls .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cls .pp{background:#c8371e;border-color:#c8371e;font-size:19px;font-weight:700;min-width:210px;min-height:54px}
+.cls .pp:hover{background:#a82c16;border-color:#a82c16}
+.cls .tl{flex:1 1 260px;display:grid;gap:4px;font-size:14px}
+.cls .bar2{position:relative;height:14px;background:#ffffff22;border-radius:7px;cursor:pointer}
+.cls .bar2 .ex{position:absolute;top:0;bottom:0;background:#ffffff40;border-radius:7px}
+.cls .bar2 .cur{position:absolute;top:-3px;width:4px;height:20px;background:#fff;border-radius:2px}
+.cls .vol{display:flex;gap:6px;align-items:center;font-size:14px}
+.cls .vol input[type=range]{width:120px;accent-color:#fff;padding:0}
+.cls .vol select{background:#2a2622;color:#fff;border-color:#ffffff40;min-height:40px;padding:4px 6px;width:auto}
+.cls .note{font-size:17px;opacity:.9}
+.cls a.out{color:#fff;font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:60;max-width:calc(100vw - 32px)}
+.toast button{background:transparent;color:var(--bg);border-color:#ffffff60;min-height:38px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Mes séances</h1>
+    <span class="sync" id="sync">Prêt</span>
+    <button id="zMinus" title="Réduire l'affichage" aria-label="Réduire l'affichage">A−</button>
+    <button id="zPlus" title="Agrandir l'affichage" aria-label="Agrandir l'affichage">A+</button>
+    <button id="bCompact" aria-pressed="false">Compact</button>
+    <button id="bSet">Réglages</button>
+    <button id="bHelp">Aide</button>
+    <button id="bImp">Importer</button>
+    <button id="bSave">💾 Enregistrer le fichier</button>
+    <input type="file" id="fImp" accept=".html,.htm,.json" hidden>
+  </div>
+</header>
+
+<main>
+  <aside class="side">
+    <button class="go" id="bNew">+ Nouvelle séance</button>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Chercher" aria-label="Chercher une séance">
+      <div class="chips" id="fNiv"></div>
+      <div class="frow">
+        <div><label for="fChap">Chapitre</label><select id="fChap"></select></div>
+        <div><label for="fGrp">Regrouper par</label><select id="fGrp"><option value="niveau">Niveau</option><option value="chapitre">Chapitre</option><option value="">Rien (les plus récentes d'abord)</option></select></div>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+
+  <section id="right">
+    <div class="welcome" id="welcome">
+      <h2>Une séance, un clic, toutes vos ressources.</h2>
+      <div class="steps">
+        <div><b>1</b>Chez vous, créez une séance, choisissez son niveau et son chapitre, collez vos liens.</div>
+        <div><b>2</b>Pour chaque vidéo, notez le début et la fin du passage à faire écouter.</div>
+        <div><b>3</b>En classe, lancez le mode Classe : vous passez d'une ressource à l'autre en un clic, avec un fondu du son à la pause.</div>
+      </div>
+      <p class="hint">Vos séances sont gardées dans ce fichier. Après une modification, cliquez sur « 💾 Enregistrer le fichier » et remplacez l'ancien (clé USB, ENT, Drive…).</p>
+      <div class="actions"><button class="go" id="bNew2">Créer une séance</button></div>
+    </div>
+
+    <div class="ed" id="ed" hidden>
+      <div class="head">
+        <div><label class="l" for="eTitre">Séance</label><input class="ttl" id="eTitre" placeholder="Ex. Les émotions en musique, séance 3"></div>
+        <div><label class="l" for="eNiv">Niveau</label><input id="eNiv" list="dlNiv" placeholder="6e"></div>
+        <div><label class="l" for="eChap">Chapitre</label><input id="eChap" list="dlChap" placeholder="Ex. Chapitre 2 : le timbre"></div>
+        <div><label class="l" for="eClasse">Classes</label><input id="eClasse" placeholder="Ex. 6e B, 6e C"></div>
+      </div>
+      <datalist id="dlNiv"><option value="6e"><option value="5e"><option value="4e"><option value="3e"></datalist>
+      <datalist id="dlChap"></datalist>
+      <div class="actions">
+        <button class="big1" id="bClass">▶ Mode Classe</button>
+        <button id="bOpen">Ouvrir dans des onglets</button>
+        <span class="sp"></span>
+        <button class="ghost" id="bDup">Dupliquer</button>
+        <button class="ghost" id="bDel">Supprimer</button>
+      </div>
+      <div class="items" id="items"></div>
+      <div class="add">
+        <label class="l" for="addUrl">Ajouter un lien (vidéo YouTube, page web, document en ligne)</label>
+        <div class="row">
+          <input id="addUrl" placeholder="Collez un lien puis appuyez sur Entrée">
+          <button class="go" id="bAdd">Ajouter</button>
+        </div>
+        <p class="hint">Un lien YouTube copié « à partir de 1:23 » garde son début. Plusieurs liens ? <button class="ghost" id="bBulk" style="min-height:32px;padding:0 6px;text-decoration:underline">Coller une liste</button></p>
+        <div id="bulkBox" hidden>
+          <textarea id="bulk" rows="5" placeholder="Un lien par ligne"></textarea>
+          <div class="row" style="margin-top:8px"><button class="go" id="bBulkAdd">Ajouter ces liens</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- mode Classe -->
+<div class="cls" id="cls" hidden>
+  <div class="ch">
+    <b id="cTitle"></b>
+    <button id="cTabs">Tout ouvrir en onglets</button>
+    <button id="cKeys">Raccourcis</button>
+    <button id="cQuit">Quitter ✕</button>
+  </div>
+  <div class="cb">
+    <nav class="rl" id="cList" aria-label="Ressources de la séance"></nav>
+    <div class="stage">
+      <div class="view" id="cView">
+        <div id="ytWrap" hidden><div id="ytHost"></div></div>
+        <iframe id="cFrame" hidden referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen"></iframe>
+        <div class="msg" id="cMsg" hidden></div>
+      </div>
+      <div class="ctl" id="cCtl">
+        <button class="pp" id="cPP">▶ Lecture</button>
+        <button id="cRe" title="Revenir au début de l'extrait (R)">↺ Début</button>
+        <div class="tl"><div><span id="cTime">0:00</span> <span id="cExt" style="opacity:.75"></span></div><div class="bar2" id="cBar"><div class="ex" id="cBarEx"></div><div class="cur" id="cBarCur"></div></div></div>
+        <div class="vol"><label for="cFade">Fondu</label><select id="cFade"><option value="0">aucun</option><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="5">5 s</option></select>
+          <label for="cVol">🔊</label><input type="range" id="cVol" min="0" max="100" step="5"></div>
+        <a class="out" id="cOut" target="_blank" rel="noopener">Ouvrir dans un onglet ↗</a>
+      </div>
+      <div class="note" id="cNote"></div>
+    </div>
+  </div>
+</div>
+
+<div class="dlg" id="dHelp" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="hT">
+    <div class="in">
+      <h3 id="hT">Aide</h3>
+      <h4>Le mode Classe</h4>
+      <ul>
+        <li>Cliquez sur une ressource à gauche, ou tapez son numéro <kbd>1</kbd> à <kbd>9</kbd>. Les flèches <kbd>↑</kbd> <kbd>↓</kbd> passent à la précédente ou à la suivante.</li>
+        <li><kbd>Espace</kbd> : lecture ou pause de la vidéo, avec un fondu du son. <kbd>R</kbd> : retour au début de l'extrait. <kbd>Échap</kbd> : quitter.</li>
+        <li>À la fin de l'extrait, le son baisse en fondu et la vidéo se met en pause toute seule.</li>
+        <li>Une page web reste blanche ou affiche un refus ? Certains sites interdisent d'être affichés dans une autre page : cliquez sur « Ouvrir dans un onglet ↗ ».</li>
+      </ul>
+      <h4>Si la vidéo affiche « Erreur 153 »</h4>
+      <p class="hint">YouTube refuse parfois d'être lu dans un fichier ouvert directement depuis le PC (adresse qui commence par file://). La vidéo s'ouvre alors dans un onglet YouTube, au bon moment, mais sans fondu. Pour retrouver le fondu, mettez ce même fichier en ligne (adresse https://) et collez son adresse dans Réglages › Lecteur en ligne : le mode Classe s'y ouvrira tout seul.</p>
+      <h4>Ouvrir tous les onglets d'un coup</h4>
+      <ol>
+        <li>Cliquez sur « Ouvrir dans des onglets ».</li>
+        <li>Une barre jaune apparaît en haut : cliquez sur <b>Options</b>, puis <b>Autoriser les pop-ups</b>.</li>
+        <li>Recommencez : tous les onglets s'ouvrent. Sinon, le même bouton ouvre l'onglet suivant à chaque clic.</li>
+      </ol>
+      <h4>Les documents</h4>
+      <p class="hint">Un fichier Word ou LibreOffice rangé sur votre PC ne peut pas s'ouvrir depuis cette page. Mettez-le en ligne (Drive, OneDrive, Nextcloud, ENT…) et collez son lien de partage.</p>
+    </div>
+    <div class="bar"><button class="go" data-close>J'ai compris</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dSet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="rT">
+    <div class="in">
+      <h3 id="rT">Réglages</h3>
+      <h4>Couleur de chaque niveau</h4>
+      <div class="cols" id="sCols"></div>
+      <div class="actions"><input id="sNewNiv" placeholder="Autre niveau (ex. CHAM, Chorale)" style="flex:1 1 200px"><button id="sAddNiv">Ajouter</button></div>
+      <h4>Fondu du son, par défaut</h4>
+      <div class="chips" id="sFade"></div>
+      <p class="hint">Durée de la baisse du son avant la pause, et de la montée à la reprise. Réglable aussi dans le mode Classe.</p>
+      <h4>Lecteur en ligne</h4>
+      <input id="sLect" type="url" placeholder="https://…/Mes-seances.html">
+      <p class="hint">YouTube refuse de lire ses vidéos dans un fichier ouvert depuis le PC (erreur 153). Si ce même fichier est aussi en ligne à cette adresse, le mode Classe s'y ouvrira, avec le fondu. Vos séances restent dans votre fichier : le lecteur en ligne ne garde rien.</p>
+    </div>
+    <div class="bar"><button class="go" data-close>Fermer</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dSeq" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="sT">
+    <div class="in">
+      <h3 id="sT">Ouverture onglet par onglet</h3>
+      <p class="hint" id="sMsg"></p>
+      <div class="prog"><i id="sProg"></i></div>
+      <a class="big" id="sLink" target="_blank" rel="noopener">Ouvrir</a>
+    </div>
+    <div class="bar"><button class="ghost" id="sHelp">Comment tout ouvrir d'un coup</button><button data-close>Fermer</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dDel" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="dT">
+    <div class="in"><h3 id="dT">Supprimer cette séance ?</h3><p class="hint" id="dMsg"></p></div>
+    <div class="bar"><button data-close>Garder</button><button class="go" id="dOk">Supprimer</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dSave" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="vT">
+    <div class="in">
+      <h3 id="vT">Emporter vos séances</h3>
+      <ol>
+        <li>Cliquez sur « Télécharger ». Firefox enregistre <b>Mes-seances.html</b> dans vos Téléchargements.</li>
+        <li>Mettez ce fichier sur votre clé USB, votre ENT ou votre Drive, à la place de l'ancien.</li>
+        <li>En classe, double-cliquez dessus : vos séances s'ouvrent dans Firefox.</li>
+      </ol>
+      <p class="hint">Ce PC garde aussi une copie dans Firefox : en rouvrant le fichier ici, vous retrouvez vos dernières modifications.</p>
+      <p class="hint" id="vMsg"></p>
+    </div>
+    <div class="bar"><button data-close>Fermer</button><a class="big" id="vOk" style="min-height:44px;font-size:17px" download="Mes-seances.html">Télécharger</a></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden><span id="tMsg"></span><button id="tUndo" hidden>Annuler</button></div>
+
+<script type="application/json" id="data">{}</script>
+<script>
+{
+const TPL = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const LS = 'mes-seances-v1', LSR = 'mes-seances-reglages';
+const DEFCOL = { '6e': '#2e8540', '5e': '#2f64b0', '4e': '#7a3fb0', '3e': '#c8371e' };
+const OTHER = '#6b6560';
+
+let S = {};
+let R = { couleurs: { ...DEFCOL }, fondu: 2, lecteur: '', zoom: 1, compact: false, volume: 100, fNiv: '', fChap: '', fGrp: 'niveau' };
+let cur = null, dirty = false;
+
+/* ---------- utilitaires ---------- */
+function normNiv(v) {
+  v = String(v || '').trim();
+  const m = v.match(/^(\d)\s*(e|è|ème|eme|°)$/i);
+  return m ? m[1] + 'e' : v;
+}
+const colOf = niv => R.couleurs[normNiv(niv)] || OTHER;
+function ytId(u) {
+  const m = String(u).match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+  return m && /youtu/.test(u) ? m[1] : null;
+}
+function parseT(v) {
+  if (v == null) return null;
+  v = String(v).trim().toLowerCase();
+  if (!v) return null;
+  let m = v.match(/^(?:(\d+)h)?(?:(\d+)m(?:in)?)?(?:(\d+)s?)?$/);
+  if (m && (m[1] || m[2] || m[3])) return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+  m = v.match(/^(\d+)[:.,'h](\d{1,2})(?:[:.,'m](\d{1,2}))?$/);
+  if (m) return m[3] != null ? +m[1] * 3600 + +m[2] * 60 + +m[3] : +m[1] * 60 + +m[2];
+  return NaN;
+}
+function fmtT(s) {
+  if (s == null || isNaN(s)) return '';
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
+}
+function kindOf(u) {
+  if (ytId(u)) return 'yt';
+  if (/docs\.google|drive\.google|onedrive|sharepoint|1drv\.ms|dropbox|nextcloud|\/s\/[A-Za-z0-9]{8,}|\.pdf(\?|$)|\.docx?(\?|$)|\.odt|\.pptx?|\.odp/i.test(u)) return 'doc';
+  return 'web';
+}
+const KIND = { yt: 'Vidéo', web: 'Page web', doc: 'Document' };
+function fixUrl(u) {
+  u = String(u || '').trim();
+  if (!u) return '';
+  if (!/^[a-z]+:\/\//i.test(u)) u = 'https://' + u;
+  return u;
+}
+const okUrl = u => /^https?:\/\/[^\s]+\.[^\s]+/i.test(u);
+function openUrl(it) {
+  const u = fixUrl(it.url), id = ytId(u);
+  if (id) return 'https://www.youtube.com/watch?v=' + id + (it.debut ? '&t=' + it.debut + 's' : '');
+  return u;
+}
+function frameUrl(u) {
+  u = fixUrl(u);
+  let m = u.match(/^(https:\/\/docs\.google\.com\/(?:document|presentation|spreadsheets)\/d\/[\w-]+)/);
+  if (m) return m[1] + '/preview';
+  m = u.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if (m) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
+  return u;
+}
+function guessTitle(u) {
+  try {
+    const x = new URL(u);
+    if (ytId(u)) return 'Vidéo YouTube';
+    if (/docs\.google/.test(x.host)) return 'Document Google';
+    if (/drive\.google/.test(x.host)) return 'Fichier Drive';
+    const last = decodeURIComponent(x.pathname.split('/').filter(Boolean).pop() || '').replace(/[-_]+/g, ' ').replace(/\.\w+$/, '');
+    return last && last.length < 60 ? last.charAt(0).toUpperCase() + last.slice(1) : x.host.replace(/^www\./, '');
+  } catch { return 'Lien'; }
+}
+function newItem(raw) {
+  const url = fixUrl(raw);
+  let debut = null;
+  try { const t = new URL(url).searchParams; debut = parseT(t.get('t') || t.get('start')); if (isNaN(debut)) debut = null; } catch {}
+  return { id: uid(), url, titre: guessTitle(url), debut, fin: null, note: '' };
+}
+function extLabel(it) {
+  if (!ytId(it.url) || (it.debut == null && it.fin == null)) return '';
+  return 'Extrait ' + fmtT(it.debut || 0) + (it.fin != null ? ' → ' + fmtT(it.fin) : '');
+}
+
+/* ---------- stockage ---------- */
+function saveLocal() {
+  try { localStorage.setItem(LS, JSON.stringify(S)); localStorage.setItem(LSR, JSON.stringify(R)); } catch {}
+}
+function loadLocal() {
+  try { S = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch { S = {}; }
+  try { Object.assign(R, JSON.parse(localStorage.getItem(LSR) || '{}') || {}); } catch {}
+}
+function setSync(txt, warn) { const e = $('sync'); e.textContent = txt; e.classList.toggle('warn', !!warn); }
+function persist() { saveLocal(); dirty = true; setSync('Modifié · pensez à enregistrer', true); }
+function saveR() { saveLocal(); }
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+function live() { const o = {}; for (const id in S) if (!S[id].del) o[id] = S[id]; return o; }
+
+/* ---------- affichage : taille, compact ---------- */
+function applyView() {
+  R.zoom = Math.min(1.6, Math.max(0.7, Math.round(R.zoom * 10) / 10));
+  document.documentElement.style.setProperty('--z', R.zoom);
+  document.documentElement.classList.toggle('compact', !!R.compact);
+  $('bCompact').classList.toggle('on', !!R.compact);
+  $('bCompact').setAttribute('aria-pressed', !!R.compact);
+}
+$('zMinus').addEventListener('click', () => { R.zoom -= .1; applyView(); saveR(); toast('Taille ' + Math.round(R.zoom * 100) + ' %'); });
+$('zPlus').addEventListener('click', () => { R.zoom += .1; applyView(); saveR(); toast('Taille ' + Math.round(R.zoom * 100) + ' %'); });
+$('bCompact').addEventListener('click', () => { R.compact = !R.compact; applyView(); saveR(); });
+
+/* ---------- filtres et liste ---------- */
+const sortRecent = (a, b) => (Math.max(b.maj || 0, b.vu || 0)) - (Math.max(a.maj || 0, a.vu || 0));
+const nivOrder = n => { const m = n.match(/^(\d)e$/); return m ? 10 - +m[1] : n ? 20 : 30; };
+function nivList() {
+  const set = new Set(Object.keys(R.couleurs));
+  Object.values(live()).forEach(s => s.niveau && set.add(normNiv(s.niveau)));
+  return [...set].sort((a, b) => nivOrder(a) - nivOrder(b) || a.localeCompare(b, 'fr'));
+}
+function chapList(niv) {
+  const set = new Set();
+  Object.values(live()).forEach(s => { if (s.chapitre && (!niv || normNiv(s.niveau) === niv)) set.add(s.chapitre.trim()); });
+  return [...set].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+}
+function renderFilters() {
+  const nivs = nivList().filter(n => Object.values(live()).some(s => normNiv(s.niveau) === n));
+  const chips = [['', 'Toutes'], ['@recent', 'Récentes'], ...nivs.map(n => [n, n])];
+  if (R.fNiv && !chips.some(c => c[0] === R.fNiv)) R.fNiv = '';
+  $('fNiv').innerHTML = chips.map(([v, t]) => `<button class="chip${R.fNiv === v ? ' on' : ''}" data-v="${esc(v)}" ${v && v[0] !== '@' ? `style="--c:${esc(colOf(v))}"` : ''}>${v && v[0] !== '@' ? '<i></i>' : ''}${esc(t)}</button>`).join('');
+  const chs = chapList(R.fNiv[0] === '@' ? '' : R.fNiv);
+  if (R.fChap && !chs.includes(R.fChap)) R.fChap = '';
+  $('fChap').innerHTML = '<option value="">Tous</option>' + chs.map(c => `<option${c === R.fChap ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  $('fGrp').value = R.fGrp;
+  $('dlChap').innerHTML = chapList('').map(c => `<option value="${esc(c)}">`).join('');
+  $('dlNiv').innerHTML = nivList().map(n => `<option value="${esc(n)}">`).join('');
+}
+$('fNiv').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; R.fNiv = b.dataset.v; R.fChap = ''; saveR(); renderList(); });
+$('fChap').addEventListener('change', e => { R.fChap = e.target.value; saveR(); renderList(); });
+$('fGrp').addEventListener('change', e => { R.fGrp = e.target.value; saveR(); renderList(); });
+$('q').addEventListener('input', () => renderList());
+
+function cardHTML(s) {
+  const c = colOf(s.niveau), n = s.items.length;
+  return `<div class="card${s.id === cur ? ' on' : ''}" data-id="${esc(s.id)}" style="--c:${esc(c)}">
+    <b>${esc(s.titre || 'Séance sans titre')}</b>
+    <span class="meta">${s.niveau ? `<span class="tag">${esc(normNiv(s.niveau))}</span>` : ''}${esc([s.chapitre, s.classe].filter(Boolean).join(' · '))}${s.chapitre || s.classe ? ' · ' : ''}${n} ressource${n > 1 ? 's' : ''}</span>
+    <button class="play" data-class="${esc(s.id)}" title="Mode Classe" aria-label="Mode Classe : ${esc(s.titre)}">▶</button>
+  </div>`;
+}
+function renderList() {
+  renderFilters();
+  const q = $('q').value.trim().toLowerCase();
+  const now = Date.now();
+  let arr = Object.values(live()).filter(s =>
+    (!q || [s.titre, s.classe, s.chapitre, s.niveau, ...s.items.map(i => i.titre + ' ' + i.note)].join(' ').toLowerCase().includes(q)) &&
+    (!R.fNiv || (R.fNiv === '@recent' ? now - Math.max(s.maj || 0, s.vu || 0) < 21 * 864e5 : normNiv(s.niveau) === R.fNiv)) &&
+    (!R.fChap || (s.chapitre || '').trim() === R.fChap));
+  arr.sort(sortRecent);
+  let html = '';
+  if (!arr.length) html = `<p class="empty">${Object.keys(live()).length ? 'Aucune séance ne correspond à ces filtres.' : 'Aucune séance pour l\'instant.'}</p>`;
+  else if (!R.fGrp || R.fNiv === '@recent') html = arr.map(cardHTML).join('');
+  else {
+    const groups = new Map();
+    arr.forEach(s => { const k = R.fGrp === 'niveau' ? normNiv(s.niveau) : (s.chapitre || '').trim(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
+    const keys = [...groups.keys()].sort((a, b) => R.fGrp === 'niveau' ? nivOrder(a) - nivOrder(b) || a.localeCompare(b, 'fr') : (!a) - (!b) || a.localeCompare(b, 'fr', { numeric: true }));
+    html = keys.map(k => `<div class="grp" ${R.fGrp === 'niveau' ? `style="--c:${esc(colOf(k))}"><i></i>` : '>'}${esc(k || (R.fGrp === 'niveau' ? 'Sans niveau' : 'Sans chapitre'))} · ${groups.get(k).length}</div>` + groups.get(k).map(cardHTML).join('')).join('');
+  }
+  $('list').innerHTML = html;
+  $('welcome').hidden = !!cur;
+  $('ed').hidden = !cur;
+  if (!cur && Object.keys(live()).length) $('welcome').querySelector('h2').textContent = 'Choisissez une séance, ou créez-en une.';
+}
+$('list').addEventListener('click', e => {
+  const o = e.target.closest('[data-class]');
+  if (o) { e.stopPropagation(); startClass(o.dataset.class); return; }
+  const c = e.target.closest('.card');
+  if (c) select(c.dataset.id);
+});
+function select(id) {
+  cur = id; renderList(); renderEd();
+  if (innerWidth < 860) $('right').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- édition ---------- */
+function renderEd() {
+  const s = S[cur]; if (!s) return;
+  for (const [el, f] of [['eTitre', 'titre'], ['eNiv', 'niveau'], ['eChap', 'chapitre'], ['eClasse', 'classe']])
+    if (document.activeElement !== $(el)) $(el).value = s[f] || '';
+  $('ed').style.setProperty('--lv', colOf(s.niveau));
+  updBtns();
+  $('items').innerHTML = s.items.length ? s.items.map((it, i) => itemHTML(it, i, s.items.length)).join('')
+    : '<p class="empty">Aucun lien pour l\'instant : collez-en un ci-dessous.</p>';
+}
+function updBtns() {
+  const n = S[cur]?.items.length || 0;
+  $('bClass').disabled = $('bOpen').disabled = !n;
+}
+function itemHTML(it, i, n) {
+  const k = kindOf(it.url), yt = k === 'yt', u = openUrl(it);
+  return `<div class="it" data-t="${k}" data-id="${esc(it.id)}">
+    <div class="num">${i + 1}</div>
+    <div class="body">
+      <div class="kind">${KIND[k]} · <a href="${esc(okUrl(u) ? u : '#')}" target="_blank" rel="noopener">tester ↗</a></div>
+      <div class="f2">
+        <input data-f="titre" value="${esc(it.titre)}" aria-label="Titre" placeholder="Titre">
+        <input data-f="url" value="${esc(it.url)}" aria-label="Lien" placeholder="https://…"${okUrl(it.url) ? '' : ' class="bad"'}>
+      </div>
+      <div class="f3">
+        ${yt ? `<div><label class="l">Début</label><input data-f="debut" value="${esc(fmtT(it.debut))}" placeholder="0:00" aria-label="Début" title="Début"></div>
+        <div><label class="l">Fin</label><input data-f="fin" value="${esc(fmtT(it.fin))}" placeholder="fin" aria-label="Fin" title="Fin"></div>` : ''}
+        <div class="nt"><label class="l">Note pour vous</label><input data-f="note" value="${esc(it.note)}" aria-label="Note" placeholder="${yt ? 'Ex. écouter le refrain, puis question 2' : 'Ex. projeter la page 3'}"></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button data-a="up" title="Monter" aria-label="Monter"${i ? '' : ' disabled'}>↑</button>
+      <button data-a="down" title="Descendre" aria-label="Descendre"${i < n - 1 ? '' : ' disabled'}>↓</button>
+      <button data-a="del" title="Retirer" aria-label="Retirer">✕</button>
+    </div>
+  </div>`;
+}
+function touch() { S[cur].maj = Date.now(); persist(); }
+
+for (const [el, f] of [['eTitre', 'titre'], ['eNiv', 'niveau'], ['eChap', 'chapitre'], ['eClasse', 'classe']])
+  $(el).addEventListener('input', e => {
+    S[cur][f] = e.target.value; touch();
+    if (f === 'niveau') $('ed').style.setProperty('--lv', colOf(e.target.value));
+    renderList();
+  });
+$('eNiv').addEventListener('change', e => { const v = normNiv(e.target.value); if (v !== e.target.value) { e.target.value = v; S[cur].niveau = v; touch(); renderList(); } });
+
+$('items').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const row = e.target.closest('.it'), it = S[cur].items.find(x => x.id === row.dataset.id);
+  if (f === 'debut' || f === 'fin') {
+    const t = parseT(e.target.value);
+    e.target.classList.toggle('bad', Number.isNaN(t));
+    if (Number.isNaN(t)) return;
+    it[f] = t;
+  } else it[f] = e.target.value;
+  if (f === 'url') { it.url = e.target.value.trim(); e.target.classList.toggle('bad', !okUrl(fixUrl(it.url))); }
+  const a = row.querySelector('.kind a'), u = openUrl(it);
+  a.href = okUrl(u) ? u : '#';
+  touch();
+});
+$('items').addEventListener('change', e => {
+  const f = e.target.dataset.f, row = e.target.closest('.it'); if (!row) return;
+  const it = S[cur].items.find(x => x.id === row.dataset.id);
+  if (f === 'url') {
+    it.url = fixUrl(it.url);
+    if (kindOf(it.url) !== row.dataset.t) { renderEd(); touch(); return; }
+    e.target.value = it.url;
+  }
+  if ((f === 'debut' || f === 'fin') && !Number.isNaN(parseT(e.target.value))) e.target.value = fmtT(it[f]);
+});
+$('items').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const arr = S[cur].items, i = arr.findIndex(x => x.id === b.closest('.it').dataset.id);
+  const a = b.dataset.a;
+  if (a === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+  if (a === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+  if (a === 'del') {
+    const [gone] = arr.splice(i, 1);
+    toast('Ressource retirée', () => { S[cur]?.items.splice(i, 0, gone); renderEd(); renderList(); touch(); });
+  }
+  renderEd(); renderList(); touch();
+  if (a !== 'del') {
+    const j = a === 'up' ? i - 1 : i + 1, t = arr[j] && $('items').querySelector(`[data-id="${CSS.escape(arr[j].id)}"] [data-a="${a}"]`);
+    if (t && !t.disabled) t.focus();
+  }
+});
+function addLinks(list) {
+  const urls = list.map(fixUrl).filter(okUrl);
+  if (!urls.length) { toast('Ce lien ne ressemble pas à une adresse web.'); return 0; }
+  urls.forEach(u => S[cur].items.push(newItem(u)));
+  touch(); renderEd(); renderList();
+  return urls.length;
+}
+$('bAdd').addEventListener('click', () => { if (addLinks([$('addUrl').value])) $('addUrl').value = ''; $('addUrl').focus(); });
+$('addUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('bAdd').click(); } });
+$('bBulk').addEventListener('click', () => { $('bulkBox').hidden = !$('bulkBox').hidden; if (!$('bulkBox').hidden) $('bulk').focus(); });
+$('bBulkAdd').addEventListener('click', () => {
+  const n = addLinks($('bulk').value.split(/\s+/).filter(Boolean));
+  if (n) { $('bulk').value = ''; $('bulkBox').hidden = true; toast(n + ' lien' + (n > 1 ? 's ajoutés' : ' ajouté')); }
+});
+function create() {
+  const id = uid();
+  const niv = R.fNiv && R.fNiv[0] !== '@' ? R.fNiv : '';
+  S[id] = { id, titre: '', niveau: niv, chapitre: R.fChap || '', classe: '', items: [], maj: Date.now() };
+  persist(); select(id); $('eTitre').focus();
+}
+$('bNew').addEventListener('click', create);
+$('bNew2').addEventListener('click', create);
+$('bDup').addEventListener('click', () => {
+  const s = S[cur], id = uid();
+  S[id] = { ...JSON.parse(JSON.stringify(s)), id, titre: (s.titre || 'Séance') + ' (copie)', maj: Date.now(), vu: 0 };
+  S[id].items.forEach(it => it.id = uid());
+  persist(); select(id); toast('Séance dupliquée');
+});
+$('bDel').addEventListener('click', () => {
+  const s = S[cur];
+  $('dMsg').textContent = `« ${s.titre || 'Séance sans titre'} » et ses ${s.items.length} ressource(s).`;
+  show('dDel');
+});
+$('dOk').addEventListener('click', () => {
+  const id = cur, old = S[id];
+  S[id] = { id, del: true, items: [], maj: Date.now() }; cur = null; persist(); hide('dDel'); renderList();
+  toast('Séance supprimée', () => { S[id] = { ...old, maj: Date.now() }; persist(); select(id); });
+});
+
+/* ---------- ouvrir en onglets ---------- */
+let seq = null;
+function openAll(s) {
+  const its = (s?.items || []).filter(it => okUrl(fixUrl(it.url)));
+  if (!its.length) { toast('Cette séance n\'a pas encore de lien.'); return; }
+  let opened = 0;
+  for (const it of its) {
+    let w = null;
+    try { w = window.open(openUrl(it), '_blank'); } catch {}
+    if (!w) break;
+    opened++;
+  }
+  if (opened === its.length) { toast(opened + ' onglet' + (opened > 1 ? 's ouverts' : ' ouvert')); return; }
+  seq = { its, i: opened };
+  $('sMsg').textContent = opened
+    ? `Firefox a ouvert ${opened} onglet${opened > 1 ? 's' : ''} sur ${its.length}, puis a bloqué les autres. Cliquez sur le bouton pour ouvrir la suite, un onglet par clic.`
+    : 'Le navigateur n\'a pas laissé ouvrir les onglets d\'un coup. Cliquez sur le bouton autant de fois qu\'il y a d\'onglets.';
+  updSeq(); show('dSeq');
+}
+function updSeq() {
+  const { its, i } = seq;
+  $('sProg').style.width = (i / its.length * 100) + '%';
+  if (i >= its.length) { $('sLink').removeAttribute('href'); $('sLink').textContent = '✓ Tous les onglets sont ouverts'; return; }
+  $('sLink').href = openUrl(its[i]);
+  $('sLink').textContent = `Ouvrir ${i + 1} / ${its.length} : ${its[i].titre || 'lien'}`;
+}
+$('sLink').addEventListener('click', e => {
+  if (!seq || seq.i >= seq.its.length) { e.preventDefault(); hide('dSeq'); return; }
+  setTimeout(() => { seq.i++; updSeq(); }, 0);
+});
+$('sHelp').addEventListener('click', () => { hide('dSeq'); show('dHelp'); });
+$('bOpen').addEventListener('click', () => openAll(S[cur]));
+
+/* ---------- mode Classe ---------- */
+let C = null;            // { s, its, i }
+let yt = null, ytReady = false, ytQueue = null, ytBad = false;
+let fadeT = null, fading = false, autoStopped = false, tick = null;
+const isFile = location.protocol === 'file:';
+
+function loadYT() {
+  if (window.YT && YT.Player) return Promise.resolve();
+  if (loadYT.p) return loadYT.p;
+  loadYT.p = new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = res;
+    const sc = document.createElement('script');
+    sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = () => { loadYT.p = null; rej(); };
+    document.head.appendChild(sc);
+    setTimeout(() => rej(), 15000);
+  });
+  return loadYT.p;
+}
+const b64e = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
+let remote = false;
+function startClass(id, given) {
+  const s = given || S[id]; if (!s) return;
+  const its = s.items.filter(it => okUrl(fixUrl(it.url)));
+  if (!its.length) { select(id); toast('Ajoutez d\'abord un lien à cette séance.'); return; }
+  if (!given) { s.vu = Date.now(); saveLocal(); }
+  if (!given && isFile && R.lecteur && its.some(it => ytId(it.url))) {
+    const pack = { titre: s.titre, niveau: s.niveau, classe: s.classe, couleur: colOf(s.niveau), fondu: R.fondu,
+      items: its.map(({ url, titre, debut, fin, note }) => ({ url, titre, debut, fin, note })) };
+    const a = document.createElement('a');
+    a.href = R.lecteur + '#play=' + b64e(pack); a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Le mode Classe s\'ouvre dans le lecteur en ligne.');
+    return;
+  }
+  C = { s, its, i: -1 };
+  $('cls').style.setProperty('--lv', s.couleur || colOf(s.niveau));
+  $('cTitle').innerHTML = esc(s.titre || 'Séance') + (s.niveau || s.classe ? ` <small>· ${esc([normNiv(s.niveau), s.classe].filter(Boolean).join(' · '))}</small>` : '');
+  $('cFade').value = String(R.fondu);
+  $('cVol').value = R.volume;
+  $('cls').hidden = false;
+  document.body.style.overflow = 'hidden';
+  try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
+  drawCList();
+  goItem(0);
+}
+function drawCList() {
+  $('cList').innerHTML = C.its.map((it, k) => {
+    const t = kindOf(it.url);
+    return `<button data-k="${k}" data-t="${t}" class="${k === C.i ? 'on' : ''}"><span class="num">${k + 1}</span><span>${esc(it.titre || 'Lien')}<small>${esc(extLabel(it) || KIND[t])}</small></span></button>`;
+  }).join('');
+}
+function goItem(k) {
+  if (!C || k < 0 || k >= C.its.length || k === C.i) return;
+  const go = () => showItem(k);
+  if (yt && ytReady && playing()) fadeTo(0, Math.min(1, +R.fondu || 0), () => { try { yt.pauseVideo(); } catch {} go(); });
+  else go();
+}
+function playing() { try { return yt.getPlayerState() === 1; } catch { return false; } }
+function showItem(k) {
+  C.i = k;
+  const it = C.its[k], t = kindOf(it.url);
+  [...$('cList').children].forEach((b, j) => b.classList.toggle('on', j === k));
+  $('cList').children[k]?.scrollIntoView({ block: 'nearest' });
+  $('cNote').textContent = it.note || '';
+  $('cOut').href = openUrl(it);
+  $('cMsg').hidden = true;
+  autoStopped = false;
+  if (t === 'yt') {
+    $('cFrame').hidden = true; $('cFrame').removeAttribute('src');
+    $('ytWrap').hidden = false;
+    [...$('cCtl').children].forEach(c => c.hidden = false);
+    cueYT(it);
+  } else {
+    try { yt && ytReady && yt.pauseVideo(); } catch {}
+    $('ytWrap').hidden = true;
+    [...$('cCtl').children].forEach(c => c.hidden = c !== $('cOut'));
+    $('cFrame').hidden = false;
+    $('cFrame').src = frameUrl(it.url);
+    msg('Page blanche ou refusée ? Ce site interdit l\'affichage dans une autre page.', 'Ouvrir dans un onglet ↗', openUrl(it), 7000);
+  }
+  updTime();
+}
+function msg(text, linkText, href, ms) {
+  const m = $('cMsg');
+  m.innerHTML = '';
+  m.append(document.createTextNode(text + ' '));
+  if (linkText) { const a = document.createElement('a'); a.textContent = linkText; a.href = href; a.target = '_blank'; a.rel = 'noopener'; m.append(a); }
+  m.hidden = false;
+  clearTimeout(msg.t);
+  if (ms) msg.t = setTimeout(() => m.hidden = true, ms);
+}
+function cueYT(it) {
+  const id = ytId(it.url), start = it.debut || 0;
+  $('cPP').textContent = '▶ Lecture'; $('cPP').disabled = false;
+  if (ytBad) { ytFallback(it); return; }
+  if (yt && ytReady) {
+    yt.cueVideoById({ videoId: id, startSeconds: start });
+    try { yt.setVolume(R.volume); } catch {}
+    return;
+  }
+  ytQueue = it;
+  if (yt) return;
+  loadYT().then(() => {
+    const vars = { start, rel: 0, playsinline: 1, controls: 1, modestbranding: 1, fs: 1 };
+    if (!isFile) vars.origin = location.origin;
+    yt = new YT.Player('ytHost', {
+      videoId: id, playerVars: vars,
+      events: {
+        onReady: () => {
+          ytReady = true;
+          try { yt.setVolume(R.volume); } catch {}
+          const q = ytQueue; ytQueue = null;
+          if (q && ytId(q.url) !== id) yt.cueVideoById({ videoId: ytId(q.url), startSeconds: q.debut || 0 });
+        },
+        onStateChange: e => {
+          $('cPP').textContent = e.data === 1 ? '⏸ Pause' : '▶ Lecture';
+        },
+        onError: e => {
+          const it2 = C && C.its[C.i];
+          if (![2, 100, 101, 150].includes(e.data)) ytBad = true;
+          if (it2) ytFallback(it2, e.data);
+        }
+      }
+    });
+  }).catch(() => { if (C) ytFallback(C.its[C.i], 'net'); });
+}
+function ytFallback(it, code) {
+  const why = code === 'net' ? 'Le lecteur YouTube ne s\'est pas chargé (pas d\'internet, ou site bloqué).'
+    : (code === 101 || code === 150) ? 'Le propriétaire de cette vidéo interdit sa lecture hors de YouTube.'
+    : code === 100 ? 'Cette vidéo n\'existe plus ou est privée.'
+    : 'YouTube refuse la lecture dans ce fichier ouvert depuis le PC.';
+  msg(why + ' La vidéo s\'ouvre dans un onglet YouTube, au bon moment, sans fondu.', 'Ouvrir dans YouTube ↗', openUrl(it));
+  $('cPP').disabled = true;
+}
+function fadeTo(target, sec, done) {
+  clearInterval(fadeT); fading = true;
+  let v; try { v = yt.getVolume(); } catch { v = R.volume; }
+  if (!sec) { try { yt.setVolume(target); } catch {} fading = false; done && done(); return; }
+  const steps = Math.max(1, Math.round(sec * 25)), from = v; let n = 0;
+  fadeT = setInterval(() => {
+    n++;
+    const val = Math.round(from + (target - from) * (n / steps));
+    try { yt.setVolume(Math.max(0, Math.min(100, val))); } catch {}
+    if (n >= steps) { clearInterval(fadeT); fading = false; done && done(); }
+  }, 40);
+}
+function togglePlay() {
+  if (!yt || !ytReady || $('cPP').disabled || !C) return;
+  const it = C.its[C.i]; if (kindOf(it.url) !== 'yt') return;
+  const sec = +R.fondu || 0;
+  if (playing() && !fading) {
+    $('cPP').textContent = '⏸ Fondu…';
+    fadeTo(0, sec, () => { try { yt.pauseVideo(); } catch {} });
+  } else {
+    try {
+      const t = yt.getCurrentTime();
+      if (autoStopped || (it.fin != null && t >= it.fin - 0.5)) yt.seekTo(it.debut || 0, true);
+    } catch {}
+    autoStopped = false;
+    try { yt.setVolume(sec ? 0 : R.volume); yt.playVideo(); } catch {}
+    fadeTo(R.volume, sec);
+  }
+}
+function restart() {
+  if (!yt || !ytReady || !C) return;
+  const it = C.its[C.i];
+  const was = playing();
+  const sec = Math.min(1, +R.fondu || 0);
+  const go = () => { try { yt.seekTo(it.debut || 0, true); if (was) { yt.playVideo(); fadeTo(R.volume, sec); } } catch {} autoStopped = false; };
+  if (was) fadeTo(0, sec, go); else go();
+}
+function updTime() {
+  if (!C) return;
+  const it = C.its[C.i];
+  if (!it || kindOf(it.url) !== 'yt') return;
+  let t = 0, d = 0;
+  try { t = yt.getCurrentTime() || 0; d = yt.getDuration() || 0; } catch {}
+  $('cTime').textContent = fmtT(t) + (d ? ' / ' + fmtT(d) : '');
+  $('cExt').textContent = extLabel(it);
+  const a = it.debut || 0, b = it.fin != null ? it.fin : d;
+  if (d) {
+    $('cBarEx').style.left = (a / d * 100) + '%';
+    $('cBarEx').style.width = (Math.max(0, b - a) / d * 100) + '%';
+    $('cBarCur').style.left = `calc(${Math.min(100, t / d * 100)}% - 2px)`;
+  }
+  // fin de l'extrait : fondu puis pause
+  if (it.fin != null && playing() && !fading && !autoStopped && t >= it.fin - (+R.fondu || 0)) {
+    autoStopped = true;
+    $('cPP').textContent = '⏸ Fondu…';
+    fadeTo(0, Math.max(0.3, Math.min(+R.fondu || 0, it.fin - t + 0.2)), () => { try { yt.pauseVideo(); } catch {} });
+  }
+}
+$('cBar').addEventListener('click', e => {
+  if (!yt || !ytReady) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  let d = 0; try { d = yt.getDuration(); } catch {}
+  if (d) { yt.seekTo(d * (e.clientX - r.left) / r.width, true); autoStopped = false; }
+});
+$('cPP').addEventListener('click', togglePlay);
+$('cRe').addEventListener('click', restart);
+$('cFade').addEventListener('change', e => { R.fondu = +e.target.value; saveR(); });
+$('cVol').addEventListener('input', e => { R.volume = +e.target.value; saveR(); if (yt && ytReady && !fading) try { yt.setVolume(R.volume); } catch {} });
+$('cList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) goItem(+b.dataset.k); });
+$('cTabs').addEventListener('click', () => openAll(C.s));
+$('cKeys').addEventListener('click', () => show('dHelp'));
+function quitClass() {
+  const end = () => {
+    try { yt && ytReady && yt.stopVideo(); } catch {}
+    $('cFrame').removeAttribute('src');
+    $('cls').hidden = true; document.body.style.overflow = ''; C = null;
+    if (remote) { remote = false; history.replaceState(null, '', location.pathname); toast('Séance terminée. Vous pouvez fermer cet onglet.'); }
+    try { document.fullscreenElement && document.exitFullscreen(); } catch {}
+    renderList();
+  };
+  if (yt && ytReady && playing()) fadeTo(0, Math.min(1, +R.fondu || 0), end); else end();
+}
+$('cQuit').addEventListener('click', quitClass);
+tick = setInterval(updTime, 200);
+
+addEventListener('keydown', e => {
+  const open = document.querySelector('.dlg:not([hidden])');
+  if (e.key === 'Escape') { if (open) { open.hidden = true; return; } if (C) quitClass(); return; }
+  if (!C || open || e.target.matches('input:not([type=range]),textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' || e.key === 'k' || e.key === 'K') { e.preventDefault(); togglePlay(); }
+  else if (/^[1-9]$/.test(e.key)) goItem(+e.key - 1);
+  else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goItem(C.i + 1); }
+  else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goItem(C.i - 1); }
+  else if (e.key === 'r' || e.key === 'R') restart();
+});
+// le lecteur YouTube garde le clavier quand on clique dedans : on le rend à la page
+addEventListener('blur', () => setTimeout(() => { if (C && document.activeElement?.tagName === 'IFRAME' && document.activeElement.closest('#ytWrap')) { document.activeElement.blur(); window.focus(); } }, 0));
+$('bClass').addEventListener('click', () => startClass(cur));
+
+/* ---------- réglages ---------- */
+function renderSet() {
+  $('sCols').innerHTML = nivList().map(n => `<label><input type="color" data-n="${esc(n)}" value="${esc(colOf(n))}" aria-label="Couleur ${esc(n)}"><span>${esc(n)}</span></label>`).join('');
+  $('sFade').innerHTML = [0, 1, 2, 3, 5].map(v => `<button class="chip${+R.fondu === v ? ' on' : ''}" data-f="${v}">${v ? v + ' s' : 'aucun'}</button>`).join('');
+}
+$('bSet').addEventListener('click', () => { renderSet(); $('sLect').value = R.lecteur || ''; show('dSet'); });
+$('sLect').addEventListener('change', e => { const v = e.target.value.trim(); R.lecteur = /^https:\/\//.test(v) ? v.replace(/#.*$/, '') : ''; e.target.value = R.lecteur; persist(); });
+$('sCols').addEventListener('input', e => {
+  const n = e.target.dataset.n; if (!n) return;
+  R.couleurs[n] = e.target.value; saveR(); renderList(); if (cur) $('ed').style.setProperty('--lv', colOf(S[cur].niveau));
+});
+$('sAddNiv').addEventListener('click', () => {
+  const n = normNiv($('sNewNiv').value); if (!n) return;
+  if (!R.couleurs[n]) R.couleurs[n] = '#' + Math.floor(Math.random() * 0x999999 + 0x333333).toString(16).padStart(6, '0');
+  $('sNewNiv').value = ''; saveR(); renderSet(); renderList();
+});
+$('sFade').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; R.fondu = +b.dataset.f; saveR(); renderSet(); });
+
+/* ---------- fenêtres, toast ---------- */
+function show(id) { $(id).hidden = false; $(id).querySelector('.go,button')?.focus(); }
+function hide(id) { $(id).hidden = true; }
+document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.hidden = true; }));
+$('bHelp').addEventListener('click', () => show('dHelp'));
+let tT;
+function toast(m, undo) {
+  $('tMsg').textContent = m; $('toast').hidden = false;
+  $('tUndo').hidden = !undo; $('tUndo').onclick = () => { undo(); $('toast').hidden = true; };
+  clearTimeout(tT); tT = setTimeout(() => $('toast').hidden = true, undo ? 7000 : 2500);
+}
+
+/* ---------- enregistrer / importer ---------- */
+function fileHTML() {
+  const json = JSON.stringify({ v: 2, seances: live(), reglages: { couleurs: R.couleurs, fondu: R.fondu, lecteur: R.lecteur } }).replace(/</g, '\\u003c');
+  return TPL.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+}
+let blobUrl = null;
+$('bSave').addEventListener('click', () => {
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = URL.createObjectURL(new Blob([fileHTML()], { type: 'text/html' }));
+  $('vOk').href = blobUrl;
+  const n = Object.keys(live()).length;
+  $('vMsg').textContent = n + ' séance' + (n > 1 ? 's' : '') + ' dans le fichier.';
+  show('dSave');
+});
+$('vOk').addEventListener('click', () => { dirty = false; setSync('Fichier enregistré ✓'); setTimeout(() => hide('dSave'), 300); });
+$('bImp').addEventListener('click', () => $('fImp').click());
+$('fImp').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const t = await f.text();
+    const m = t.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/);
+    const n = mergeAll(JSON.parse(m ? m[1] : t), true);
+    renderList(); if (cur) renderEd();
+    if (n) { persist(); toast(n + ' séance' + (n > 1 ? 's importées ou mises à jour' : ' importée ou mise à jour')); }
+    else toast('Rien de nouveau dans ce fichier.');
+  } catch { toast('Ce fichier ne contient pas de séances.'); }
+});
+function mergeAll(o, revive) {
+  if (!o) return 0;
+  let ss = o, rr = null;
+  if (o.v === 2) { ss = o.seances || {}; rr = o.reglages; }
+  if (rr) {
+    for (const k in rr.couleurs || {}) if (!R.couleurs[k] || R.couleurs[k] === DEFCOL[k]) R.couleurs[k] = rr.couleurs[k];
+    if (rr.lecteur && !R.lecteur) R.lecteur = rr.lecteur;
+  }
+  let n = 0;
+  for (const id in ss) {
+    const v = ss[id]; if (!v || !v.id) continue;
+    v.items ||= [];
+    if (!S[id] || (v.maj || 0) > (S[id].maj || 0)) { S[id] = v; n++; }
+    else if (revive && S[id].del && !v.del) { S[id] = { ...v, maj: Date.now() }; n++; }
+  }
+  return n;
+}
+
+/* ---------- démarrage ---------- */
+loadLocal();
+Object.values(S).forEach(s => { s.items ||= []; });
+let emb = {};
+try { emb = JSON.parse($('data').textContent || '{}'); } catch {}
+let hadLocal = null; try { hadLocal = localStorage.getItem(LSR); } catch {}
+mergeAll(emb);
+if (!hadLocal && emb.reglages) R.fondu = emb.reglages.fondu ?? R.fondu;
+saveLocal();
+applyView();
+renderList();
+setSync(Object.keys(live()).length ? 'Séances chargées' : 'Prêt');
+if (location.hash.startsWith('#play=')) {
+  try {
+    const pk = b64d(location.hash.slice(6));
+    pk.items = (pk.items || []).map(it => ({ ...it, id: uid() }));
+    if (pk.fondu != null) R.fondu = pk.fondu;
+    remote = true;
+    startClass(null, pk);
+  } catch { toast('Ce lien de séance est abîmé.'); }
+}
+}
+</script>
+</body>
+</html>
