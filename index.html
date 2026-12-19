@@ -308,7 +308,7 @@ html.eleves .shield{cursor:none}
           <div class="osd" id="osd" hidden></div>
         </div>
         <div class="rinfo" id="rinfo" hidden><b>Sur l'écran élèves</b><span id="rName"></span><span id="rState"></span></div>
-        <button class="fsask" id="fsAsk" hidden>Cliquez ici pour passer en plein écran<small>ou appuyez sur F11</small></button>
+        <button class="fsask" id="fsAsk" hidden>Cliquez ici pour passer en plein écran<small>Ce clic est nécessaire : sans lui, Firefox empêche le son de démarrer.</small></button>
         <iframe id="cFrame" hidden referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen"></iframe>
         <div class="msg" id="cMsg" hidden></div>
       </div>
@@ -1173,7 +1173,11 @@ if (ROLE === 'prof' && bc) bc.onmessage = ({ data: m }) => {
   else if (m.c === 'bye') setLink(false);
   else if (m.c === 'status' && link) {
     stu.t = m.t; stu.d = m.d; stu.vol = fading ? stu.vol : m.vol;
-    if (Date.now() > stuHold && m.st !== stu.st) { stu.st = m.st; onState({ data: m.st }); }
+    if (Date.now() > stuHold) {
+      if (m.st !== stu.st) { stu.st = m.st; onState({ data: m.st }); }
+      // l'écran élèves ne joue pas (lecture refusée, fin…) : on remet le rideau
+      else if (!fading && shown && m.st !== 1 && m.st !== 3) { shown = false; setPP(false); drawCovers(); }
+    }
   }
   else if (m.c === 'state' && link && Date.now() > stuHold) { stu.st = m.st; onState({ data: m.st }); }
   else if (m.c === 'key' && link) doKey(m.key);
